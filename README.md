@@ -46,6 +46,9 @@ Synapse is an Express.js + EJS application using MongoDB, Passport local authent
 
 Never commit `.env` or paste production credentials into source code.
 
+## Vercel static assets
+The `public/` directory at the repository root is the Vercel static-asset directory. It mirrors `src/public/` so URLs such as `/stylesheets/app.css`, `/javascript/theme.js`, and `/brand/synapse-mark.svg` are served by Vercel's CDN. Keep both directories in sync when adding or changing frontend assets. Express `express.static()` remains enabled for local development.
+
 ## Deploy to Vercel
 This project uses a Vercel Node.js function at `api/index.js`. The Express application is exported from `src/index.js`; the local listener is isolated in `src/server.js`.
 

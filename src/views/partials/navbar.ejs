@@ -1,0 +1,68 @@
+<nav class="navbar navbar-expand-xl synapse-navbar sticky-top">
+  <div class="container-fluid nav-container">
+    <a class="navbar-brand brand-lockup" href="/home" aria-label="Synapse dashboard">
+      <img class="brand-mark-image" src="/brand/synapse-mark.svg" alt="" />
+      <span class="brand-copy"><strong class="brand-wordmark">SYNAPSE<span class="brand-period">/</span></strong><small>CONNECT&nbsp; · &nbsp;LEARN&nbsp; · &nbsp;GROW</small></span>
+    </a>
+
+    <div class="nav-center d-none d-xl-flex">
+      <a class="nav-link" href="/home"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+      <a class="nav-link" href="/notes"><i class="bi bi-journal-bookmark"></i><span>Notes</span></a>
+      <a class="nav-link" href="/pyqs"><i class="bi bi-file-earmark-text"></i><span>PYQs</span></a>
+      <a class="nav-link" href="/academic"><i class="bi bi-mortarboard"></i><span>Academics</span></a>
+      <a class="nav-link" href="/faculty"><i class="bi bi-people"></i><span>Faculty</span></a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch theme">
+        <i class="bi bi-moon-stars-fill theme-icon-dark"></i>
+        <i class="bi bi-sun-fill theme-icon-light"></i>
+      </button>
+      <% if (currentUser) { %>
+        <% if (currentUser.qrCodeString || currentUser.student_qr) { %>
+          <button class="nav-icon-button d-none d-sm-inline-grid" type="button" data-bs-toggle="modal" data-bs-target="#qrModal" aria-label="Open student QR ID" title="Student QR ID"><i class="bi bi-qr-code"></i></button>
+        <% } %>
+        <a class="user-chip" href="/student/<%= currentUser.usn %>">
+          <span class="user-avatar"><i class="bi bi-person-fill"></i></span>
+          <span class="user-chip-name"><%= currentUser.name %></span>
+          <i class="bi bi-chevron-down user-chip-chevron"></i>
+        </a>
+      <% } else { %>
+        <a class="nav-login d-none d-sm-inline-flex" href="/login">Sign in</a>
+        <a class="btn btn-brand nav-cta d-none d-sm-inline-flex" href="/register">Get started <i class="bi bi-arrow-up-right ms-1"></i></a>
+      <% } %>
+      <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#synapseNav" aria-controls="synapseNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    </div>
+
+    <div class="collapse navbar-collapse mobile-nav-collapse" id="synapseNav">
+      <div class="mobile-nav-links">
+        <a class="nav-link" href="/home"><i class="bi bi-grid-1x2"></i> Overview</a>
+        <a class="nav-link" href="/notes"><i class="bi bi-journal-bookmark"></i> Notes library</a>
+        <a class="nav-link" href="/pyqs"><i class="bi bi-file-earmark-text"></i> Previous year papers</a>
+        <a class="nav-link" href="/academic"><i class="bi bi-mortarboard"></i> Academics</a>
+        <a class="nav-link" href="/faculty"><i class="bi bi-people"></i> Faculty directory</a>
+        <% if (currentUser) { %>
+          <% if (!isRegistered) { %><a class="nav-link" href="/subject-registration"><i class="bi bi-bookmark-plus"></i> Register subjects</a>
+          <% } else { %><a class="nav-link" href="/my-subs"><i class="bi bi-bookmark-check"></i> My subjects</a><% } %>
+          <a class="nav-link" href="/result"><i class="bi bi-award"></i> Results</a>
+          <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Sign out</a>
+        <% } else { %>
+          <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> Sign in</a>
+          <a class="nav-link" href="/register"><i class="bi bi-person-plus"></i> Create account</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<% if(currentUser && (currentUser.qrCodeString || currentUser.student_qr)) { %>
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content qr-modal-content">
+    <div class="modal-header"><div><span class="modal-kicker">SYNAPSE IDENTITY</span><h5 class="modal-title" id="qrModalLabel">Your student ID</h5></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body text-center">
+      <div class="qr-frame"><img src="<%= currentUser.student_qr || currentUser.qrCodeString %>" alt="Student QR code" class="img-fluid"></div>
+      <p class="fw-bold mb-1"><%= currentUser.name %></p><p class="text-secondary small mb-0"><%= currentUser.usn %></p>
+    </div>
+  </div></div>
+</div>
+<% } %>

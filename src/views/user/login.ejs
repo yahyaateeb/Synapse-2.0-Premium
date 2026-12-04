@@ -1,0 +1,30 @@
+<% layout('layout/boilerplate.ejs')%>
+
+<section class="auth-page-shell">
+  <div class="auth-card card">
+    <div class="auth-card-image-wrap">
+      <img src="/pdacollege.jpeg" alt="PDA College campus" class="auth-card-image" />
+      <div class="auth-image-overlay"></div>
+      <div class="auth-image-caption"><span>WELCOME BACK</span><strong>Your campus, connected.</strong></div>
+    </div>
+    <div class="auth-card-body">
+      <span class="auth-kicker">SYNAPSE ACCOUNT</span>
+      <h1 class="auth-title">Log in<span>.</span></h1>
+      <p class="auth-subtitle">Sign in with your student USN to continue.</p>
+      <form action="/login" method="POST" class="needs-validation auth-form" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="usn">Student USN</label>
+          <input class="form-control" type="text" id="usn" name="usn" placeholder="Enter your USN" autocomplete="username" autofocus required>
+          <div class="invalid-feedback">Please enter your USN.</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <div class="invalid-feedback">Please enter your password.</div>
+        </div>
+        <button class="btn btn-brand auth-submit" type="submit">Sign in <i class="bi bi-arrow-right ms-2"></i></button>
+      </form>
+      <p class="auth-register-note">New to SYNAPSE? <a href="/register">Create your account</a></p>
+    </div>
+  </div>
+</section>

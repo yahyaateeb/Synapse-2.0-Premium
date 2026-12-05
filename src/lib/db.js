@@ -7,22 +7,19 @@ export async function connectDB() {
   const uri = process.env.DB_URI;
 
   if (!uri) {
-    throw new Error(
-      "DB_URI is missing. Please configure MongoDB in environment variables."
-    );
+    throw new Error("DB_URI is missing from environment variables.");
   }
 
-  // Already connected
+  // Reuse an active database connection
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
 
-  // Connection is currently being established
-  if (mongoose.connection.readyState === 2 && connectionPromise) {
+  // Reuse an ongoing connection attempt
+  if (connectionPromise) {
     return connectionPromise;
   }
 
-  // Establish a fresh connection
   connectionPromise = mongoose
     .connect(uri, {
       serverSelectionTimeoutMS: 15000,
@@ -32,28 +29,28 @@ export async function connectDB() {
     })
     .then(() => {
       console.log(
-        `MongoDB connected: ${mongoose.connection.host}`
+        "MongoDB connected:",
+        mongoose.connection.host
       );
 
       return mongoose.connection;
     })
     .catch((error) => {
-      connectionPromise = undefined;
-
+      connectionPromise = null;
       console.error("MongoDB connection failed:", error.message);
-
       throw error;
     });
 
   return connectionPromise;
 }
 
-// Clear cached promise when MongoDB disconnects
+// Allow a fresh connection after disconnection
 mongoose.connection.on("disconnected", () => {
-  connectionPromise = undefined;
-  console.warn("MongoDB disconnected. A new connection will be established.");
+  connectionPromise = null;
+  console.warn("MongoDB disconnected. Reconnection required.");
 });
 
 mongoose.connection.on("error", (error) => {
-  console.error("MongoDB connection error:", error.message);
+  console.error("MongoDB error:", error.message);
 });
+

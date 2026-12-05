@@ -30,16 +30,39 @@ const buildAnnouncementQuery = (user) => {
   return { $and: [base, { $or: audienceOr }] };
 };
 
+
 export const renderHome = catchAsync(async (req, res) => {
-  const [siteConfig, announcements, notesCount, pyqsCount] = await Promise.all([
-    getSiteConfig(),
-    Announcement.find(buildAnnouncementQuery(req.user))
-      .sort({ pinned: -1, createdAt: -1 })
-      .limit(4)
-      .lean(),
-    Note.countDocuments({ $or: [{ status: "approved" }, { status: { $exists: false } }] }),
-    Pyq.countDocuments({ $or: [{ status: "approved" }, { status: { $exists: false } }] }),
-  ]);
+  const announcementsPromise = Announcement.find(
+    buildAnnouncementQuery(req.user)
+  )
+    .sort({ pinned: -1, createdAt: -1 })
+    .limit(4)
+    .lean()
+    .catch((error) => {
+      console.error(
+        "Homepage announcements unavailable:",
+        error.message
+      );
+      return [];
+    });
+
+  const [siteConfig, announcements, notesCount, pyqsCount] =
+    await Promise.all([
+      getSiteConfig(),
+      announcementsPromise,
+      Note.countDocuments({
+        $or: [
+          { status: "approved" },
+          { status: { $exists: false } },
+        ],
+      }),
+      Pyq.countDocuments({
+        $or: [
+          { status: "approved" },
+          { status: { $exists: false } },
+        ],
+      }),
+    ]);
 
   res.render("home.ejs", {
     title: "Campus Hub",
@@ -48,6 +71,7 @@ export const renderHome = catchAsync(async (req, res) => {
     stats: { notesCount, pyqsCount },
   });
 });
+
 
 export const renderAcademic = catchAsync(async (req, res) => {
   const [departments, subjects] = await Promise.all([

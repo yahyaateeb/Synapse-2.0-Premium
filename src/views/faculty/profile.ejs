@@ -1,0 +1,62 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">FACULTY PORTAL</div>
+      <h1>Edit Faculty Profile</h1>
+      <p>Changes here sync directly with the public Faculty Directory.</p>
+    </div>
+    <a href="/faculty-portal/dashboard" class="btn btn-outline-brand"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+  </div>
+
+  <div class="synapse-panel">
+    <form action="/faculty-portal/profile?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" name="name" class="form-control" value="<%= faculty?.name || currentUser.name %>" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Designation</label>
+          <input type="text" name="designation" class="form-control" value="<%= faculty?.designation || 'Assistant Professor' %>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Department</label>
+          <select name="department" class="form-select">
+            <% (departments || []).forEach((d) => { %>
+              <option value="<%= d.name %>" <%= (faculty?.department || currentUser.department) === d.name ? 'selected' : '' %>><%= d.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="text" name="phone" class="form-control" value="<%= faculty?.phone || currentUser.phone || '' %>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Area of Specialization</label>
+          <input type="text" name="specialization" class="form-control" value="<%= faculty?.specialization || '' %>" placeholder="e.g. Machine Learning, Cloud Security">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Subjects Taught (comma-separated)</label>
+          <input type="text" name="subjects" class="form-control" value="<%= (faculty?.subjects || []).join(', ') %>" placeholder="e.g. DBMS, Operating Systems">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Profile Bio</label>
+          <textarea name="bio" class="form-control" rows="3"><%= faculty?.bio || '' %></textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Achievements (one per line)</label>
+          <textarea name="achievements" class="form-control" rows="3"><%= (faculty?.achievements || []).join('\n') %></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Profile Photograph (JPG/PNG/WebP)</label>
+          <input type="file" name="photo" class="form-control" accept="image/*">
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-brand"><i class="bi bi-check2-circle me-2"></i>Save Faculty Profile</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

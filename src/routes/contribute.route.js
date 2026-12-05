@@ -1,94 +1,105 @@
 import express from "express";
 import multer from "multer";
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import { CloudinaryStorage } from "multer-storage-cloudinary";
 import contributeController from "../controllers/contribute.controller.js";
-import middleware from '../middleware.js';
-import cathAsync from '../utils/cathAsync.js';
+import middleware from "../middleware.js";
+import cathAsync from "../utils/cathAsync.js";
+import cloud from "../cloudinary/index.js";
 
-// --- 1. IMPORT YOUR CLOUDINARY INSTANCE ---
-// We import the default object 'cloud' and extract 'cloudinary' from it
-import cloud from '../cloudinary/index.js'; 
 const { cloudinary } = cloud;
-
 const router = express.Router();
 
-// ==========================================
-// 2. CONFIG FOR NOTES (Auto-Upload to Cloudinary)
-// ==========================================
 const notesStorage = new CloudinaryStorage({
-    cloudinary: cloudinary,
-    params: {
-        folder: 'notes_pdfs',
-        allowedFormats: ['pdf'],
-        // Auto-generate unique filename
-        public_id: (req, file) => `notes-${req.body.subject || 'doc'}-${Date.now()}`,
-    }
+  cloudinary,
+  params: {
+    folder: "notes_pdfs",
+    allowedFormats: ["pdf"],
+    resource_type: "auto",
+    public_id: (req, file) =>
+      `notes-${(req.body.subject || "doc").replace(/[^a-zA-Z0-9_-]/g, "_")}-${Date.now()}`,
+  },
 });
 
-const uploadNotes = multer({ 
-    storage: notesStorage,
-    limits: { fileSize: 10 * 1024 * 1024 } 
+const uploadNotes = multer({
+  storage: notesStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === "application/pdf") cb(null, true);
+    else cb(new Error("INVALID_FILE_TYPE"));
+  },
 });
 
-// Error handling wrapper for Notes
 const handleNotesUpload = (fieldName, redirectPath) => (req, res, next) => {
-    uploadNotes.array(fieldName)(req, res, (err) => {
-        if (err?.code === 'LIMIT_FILE_SIZE') {
-            req.flash('error', 'File is too large (Max 10MB)');
-            return res.redirect(redirectPath);
-        }
-        if (err) {
-            console.error("Notes Upload Error:", err); // Debugging help
-            req.flash('error', 'Error uploading file');
-            return res.redirect(redirectPath);
-        }
-        next();
-    });
+  uploadNotes.array(fieldName, 1)(req, res, (err) => {
+    if (err?.code === "LIMIT_FILE_SIZE") {
+      req.flash("error", "File is too large (Max 10MB).");
+      return res.redirect(redirectPath);
+    }
+    if (err?.message === "INVALID_FILE_TYPE") {
+      req.flash("error", "Only PDF files are allowed for Notes.");
+      return res.redirect(redirectPath);
+    }
+    if (err) {
+      console.error("Notes Upload Error:", err);
+      req.flash("error", "Error uploading file. Check Cloudinary configuration.");
+      return res.redirect(redirectPath);
+    }
+    next();
+  });
 };
 
-
-// ==========================================
-// 3. CONFIG FOR PYQS (Memory Storage / Buffer)
-// ==========================================
-const pyqsStorage = multer.memoryStorage();
-
-const uploadPyqs = multer({ 
-    storage: pyqsStorage,
-    limits: { fileSize: 10 * 1024 * 1024 }
+const uploadPyqs = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (
+      file.mimetype === "application/pdf" ||
+      file.mimetype.startsWith("image/")
+    ) {
+      cb(null, true);
+    } else {
+      cb(new Error("INVALID_FILE_TYPE"));
+    }
+  },
 });
 
-// Error handling wrapper for Pyqs
 const handlePyqsUpload = (fieldName, redirectPath) => (req, res, next) => {
-    uploadPyqs.array(fieldName)(req, res, (err) => {
-        if (err?.code === 'LIMIT_FILE_SIZE') {
-            req.flash('error', 'File is too large (Max 10MB)');
-            return res.redirect(redirectPath);
-        }
-        if (err) {
-            console.error("PYQ Upload Error:", err); // Debugging help
-            req.flash('error', 'Error uploading file');
-            return res.redirect(redirectPath);
-        }
-        next();
-    });
+  uploadPyqs.array(fieldName, 12)(req, res, (err) => {
+    if (err?.code === "LIMIT_FILE_SIZE") {
+      req.flash("error", "File is too large (Max 10MB).");
+      return res.redirect(redirectPath);
+    }
+    if (err?.message === "INVALID_FILE_TYPE") {
+      req.flash("error", "Only PDF or image files (JPG/PNG) are allowed for PYQs.");
+      return res.redirect(redirectPath);
+    }
+    if (err) {
+      console.error("PYQ Upload Error:", err);
+      req.flash("error", "Error uploading file.");
+      return res.redirect(redirectPath);
+    }
+    next();
+  });
 };
 
+router.route("/addpdf").get(contributeController.renderpdf);
 
-// ==========================================
-// 4. ROUTES
-// ==========================================
+router
+  .route("/addnotes")
+  .get(middleware.isLoggedIn, cathAsync(contributeController.renderAddnotes))
+  .post(
+    middleware.isLoggedIn,
+    handleNotesUpload("notes", "/addnotes"),
+    cathAsync(contributeController.Addnotes)
+  );
 
-router.route('/addpdf')
-    .get(contributeController.renderpdf);
-
-// --- Notes Route (Uses Cloudinary Storage - Simple Controller) ---
-router.route('/addnotes')
-    .get(middleware.isLoggedIn, contributeController.renderAddnotes)
-    .post(middleware.isLoggedIn, handleNotesUpload('notes', '/addnotes'), cathAsync(contributeController.Addnotes));
-
-// --- PYQs Route (Uses Memory Storage - Buffer Controller) ---
-router.route('/addpyqs')
-    .get(middleware.isLoggedIn, contributeController.renderAddpyqs)
-    .post(middleware.isLoggedIn, handlePyqsUpload('pyqs', '/addpyqs'), cathAsync(contributeController.Addpyqs));
+router
+  .route("/addpyqs")
+  .get(middleware.isLoggedIn, cathAsync(contributeController.renderAddpyqs))
+  .post(
+    middleware.isLoggedIn,
+    handlePyqsUpload("pyqs", "/addpyqs"),
+    cathAsync(contributeController.Addpyqs)
+  );
 
 export default router;

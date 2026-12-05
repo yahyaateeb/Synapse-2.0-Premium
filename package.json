@@ -5,13 +5,14 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "check": "node --check src/index.js && node --check src/server.js && node --check api/index.js"
+    "create-admin": "node src/scripts/createAdmin.js",
+    "check": "node --check src/index.js && node --check src/server.js && node --check api/index.js && node --check src/scripts/createAdmin.js"
   },
   "keywords": [],
   "author": "",
   "type": "module",
   "license": "ISC",
-  "description": "",
+  "description": "Synapse 2.0 Premium Academic LMS & Collaboration Platform",
   "dependencies": {
     "@ilovepdf/ilovepdf-js": "^0.3.0",
     "@ilovepdf/ilovepdf-js-core": "^0.3.2",

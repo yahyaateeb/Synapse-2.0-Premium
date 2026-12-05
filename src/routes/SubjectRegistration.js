@@ -1,99 +1,89 @@
-import express from "express"
-import Subject from "../models/subject.model.js"
-import User from "../models/user.model.js"
-import Student from "../models/student.model.js"
-import middleware from "../middleware.js"
+import express from "express";
+import Subject from "../models/subject.model.js";
+import User from "../models/user.model.js";
+import Student from "../models/student.model.js";
+import middleware from "../middleware.js";
 
-const cources = [
-  {
-    "courseCode": "22CG72",
-    "subjectName": "Web Application Security",
-    "credits": 4.0,
-    "status": "Registered",
-    "type": "Core"
-  },
-  {
-    "courseCode": "22CG73",
-    "subjectName": "CLOUD COMPUTING",
-    "credits": 4.0,
-    "status": "Registered",
-    "type": "Core"
-  },
-  {
-    "courseCode": "22CG71",
-    "subjectName": "FULL STACK DEVELOPMENT",
-    "credits": 4.0,
-    "status": "Registered",
-    "type": "Core"
-  },
-  {
-    "courseCode": "22CGP76",
-    "subjectName": "MAJOR PROJECT II",
-    "credits": 6.0,
-    "status": "Registered",
-    "type": "Core"
-  }
-]
-const route = express.Router()
+const route = express.Router();
 
-route.get('/my-subs',middleware.isLoggedIn,async(req,res)=>{
-// C:\Users\shaik\Desktop\smart campus control\backend\src\views\RegisteredSubjects.ejs
-  // const user=req.user
-  const user=await Student.findById(req.user.id).populate('registeredSubjects')
-  // res.json(user)
-   const CoreSubjects = await user.registeredSubjects.filter(sub => sub.category === "CORE");
-  const OpenElective = await user.registeredSubjects.find(sub => sub.category === "OPEN_ELECTIVE");
-  const ProfessionElective = await user.registeredSubjects.find(sub => sub.category === "PROFESSIONAL_ELECTIVE");
-  // res.json({CoreSubjects,OpenElective,ProfessionElective})
-  res.render("RegisteredSubjects.ejs",{CoreSubjects,OpenElective,ProfessionElective})
+route.get("/my-subs", middleware.isLoggedIn, async (req, res) => {
+  try {
+    let user = await User.findById(req.user._id).populate("registeredSubjects").lean();
+    if (!user || !user.registeredSubjects || user.registeredSubjects.length === 0) {
+      if (req.user.usn) {
+        const st = await Student.findOne({ usn: req.user.usn }).populate("registeredSubjects").lean();
+        if (st && st.registeredSubjects?.length) user = st;
+      }
+    }
+    const subjects = user?.registeredSubjects || [];
+    const CoreSubjects = subjects.filter((sub) => sub.category === "CORE");
+    const OpenElective = subjects.find((sub) => sub.category === "OPEN_ELECTIVE");
+    const ProfessionElective = subjects.find((sub) => sub.category === "PROFESSIONAL_ELECTIVE");
 
-
-})
-
-route.get('/subject-registration', middleware.isLoggedIn, async (req, res) => {
-   try {
-      // Example: SubjectsData is available and contains subject objects
-      const CoreSubjects = await Subject.find({ category: "CORE" });
-  const OpenElectives = await Subject.find({ category: 'OPEN_ELECTIVE' })
-  const ProfessionElectives = await Subject.find({ category: 'PROFESSIONAL_ELECTIVE' })
-
-  res.render('SubjectRegistration.ejs', { CoreSubjects, OpenElectives, ProfessionElectives });
-      
-      console.log('Subjects saved successfully');
+    res.render("RegisteredSubjects.ejs", {
+      title: "My Registered Subjects",
+      CoreSubjects,
+      OpenElective,
+      ProfessionElective,
+    });
   } catch (err) {
-      console.error('Error saving subjects:', err);
-      res.status(500).send('Failed to save subjects');
+    console.error("Error loading registered subjects:", err);
+    req.flash("error", "Unable to load registered subjects.");
+    res.redirect("/student/dashboard");
   }
+});
 
-})
+route.get("/subject-registration", middleware.isLoggedIn, async (req, res) => {
+  try {
+    const [CoreSubjects, OpenElectives, ProfessionElectives] = await Promise.all([
+      Subject.find({ category: "CORE" }).lean(),
+      Subject.find({ category: "OPEN_ELECTIVE" }).lean(),
+      Subject.find({ category: "PROFESSIONAL_ELECTIVE" }).lean(),
+    ]);
+    res.render("SubjectRegistration.ejs", {
+      title: "Subject Registration",
+      CoreSubjects,
+      OpenElectives,
+      ProfessionElectives,
+    });
+  } catch (err) {
+    console.error("Error loading subjects:", err);
+    req.flash("error", "Failed to load subject registration.");
+    res.redirect("/student/dashboard");
+  }
+});
 
-route.post('/subject-registration', middleware.isLoggedIn, async (req, res) => {
- try{
-   const { professional, open } = req.body;
-  const CoreSubjects = await Subject.find({ category: "CORE" });
-  const OpenElective = await Subject.findOne({ code: open })
-  const ProfessionElective = await Subject.findOne({ code: professional })
-  const {_id}=req.user;
- 
-  const user = await Student.findById(_id); 
-  // res.json(user)
-  user.registeredSubjects = CoreSubjects.map(subject => subject._id);
+route.post("/subject-registration", middleware.isLoggedIn, async (req, res) => {
+  try {
+    const { professional, open } = req.body;
+    const [CoreSubjects, OpenElective, ProfessionElective] = await Promise.all([
+      Subject.find({ category: "CORE" }).lean(),
+      Subject.findOne({ code: open }).lean(),
+      Subject.findOne({ code: professional }).lean(),
+    ]);
 
-if (OpenElective) user.registeredSubjects.push(OpenElective._id);
-if (ProfessionElective) user.registeredSubjects.push(ProfessionElective._id);
-await user.save()
-if (user.registeredSubjects && user.registeredSubjects.length > 0) {
-  req.session.isRegistered = true;
-} else {
-  req.session.isRegistered = false;
-}
-req.flash('success','Subjects registered successfully!');
- }
- catch(e){
-  req.flash('error','Failed to register subjects. Please try again.');
- }
-res.redirect('/home')
-})
+    const subjectIds = CoreSubjects.map((s) => s._id);
+    if (OpenElective) subjectIds.push(OpenElective._id);
+    if (ProfessionElective) subjectIds.push(ProfessionElective._id);
 
+    const user = await User.findById(req.user._id);
+    if (user) {
+      user.registeredSubjects = subjectIds;
+      await user.save();
+      if (user.studentProfile) {
+        await Student.findByIdAndUpdate(user.studentProfile, { registeredSubjects: subjectIds }).catch(() => {});
+      }
+    } else {
+      await Student.findByIdAndUpdate(req.user._id, { registeredSubjects: subjectIds });
+    }
+
+    req.session.isRegistered = subjectIds.length > 0;
+    req.flash("success", "Subjects registered successfully!");
+  } catch (e) {
+    console.error("Subject registration failed:", e);
+    req.flash("error", "Failed to register subjects. Please try again.");
+  }
+  res.redirect("/my-subs");
+});
 
 export default route;

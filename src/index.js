@@ -1,99 +1,249 @@
-import "dotenv/config"
-import express from "express"
-import authRouter from './routes/auth.route.js'
-import StudentRouter from './routes/student.route.js'
-import resultRoute from './routes/result.route.js'
-import SubjectRegisterRoute from './routes/SubjectRegistration.js'
-import FacultyInfoRoute from './routes/faculty.route.js'
-import { connectDB } from "./lib/db.js"
-import ejsMate from "ejs-mate"
-import path from "path"
-import MongoDBStore from "connect-mongo"
-import session from "express-session"
-import passport from "passport"
-import LocalStrategy from "passport-local"
-import { fileURLToPath } from 'url';
-import { dirname } from "path" ;
-import cookieParser from 'cookie-parser'
-import Student from "./models/student.model.js"
-import ResourceRouter from './routes/resources.route.js'
-import ContributeRouter from './routes/contribute.route.js'
-import bodyParser from "body-parser"
-import flash from "connect-flash"
+import "dotenv/config";
+import express from "express";
+import path, { dirname } from "path";
+import { fileURLToPath } from "url";
+import ejsMate from "ejs-mate";
+import MongoDBStore from "connect-mongo";
+import session from "express-session";
+import passport from "passport";
+import { Strategy as LocalStrategy } from "passport-local";
+import cookieParser from "cookie-parser";
+import flash from "connect-flash";
+import methodOverride from "method-override";
+
+import User from "./models/user.model.js";
+import Student from "./models/student.model.js";
+import Notification from "./models/notification.model.js";
+import middleware from "./middleware.js";
+import { getSiteConfig, generateQrDataUrl } from "./utils/portalHelpers.js";
+
+import authRouter from "./routes/auth.route.js";
+import StudentRouter from "./routes/student.route.js";
+import ResourceRouter from "./routes/resources.route.js";
+import SubjectRegisterRoute from "./routes/SubjectRegistration.js";
+import FacultyInfoRoute from "./routes/faculty.route.js";
+import ContributeRouter from "./routes/contribute.route.js";
+import resultRoute from "./routes/result.route.js";
+import adminRouter from "./routes/admin.route.js";
+import studentController from "./controllers/student.controller.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const app = express()
+const app = express();
 
-app.use(express.urlencoded({ extended: true })); // this is neccassary to read html form otherwise it will show error
-app.use(express.json()) // this will parse the form data
-app.engine('ejs', ejsMate)
-app.set('view engine', 'ejs')
-app.set('views', path.join(__dirname, 'views'))
+app.engine("ejs", ejsMate);
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.set("trust proxy", 1);
 
-app.set('trust proxy', 1)
-app.use(express.static(path.join(__dirname, 'public')))
-app.use(express.static(path.join(__dirname, 'public')))
-app.use(cookieParser());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
-
-const mongoURI = process.env.DB_URI || 'mongodb://127.0.0.1:27017/synapse';
-
-// Create a MongoDB session store
-const store = MongoDBStore.create({
-  mongoUrl: mongoURI,    // use mongoUrl, not uri
-  collectionName: 'sessions',
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
 });
-const sessionConfig = {
-    secret: process.env.SESSION_SECRET || 'synapse-development-secret-change-before-deploy',
-    resave: false,
-    store,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        expires: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
-        maxAge: 1000 * 60 * 60 * 24 * 7
-    }
+
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+app.use(express.json({ limit: "2mb" }));
+app.use(methodOverride("_method"));
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, "public")));
+
+const mongoURI = process.env.DB_URI;
+let store;
+if (mongoURI) {
+  store = MongoDBStore.create({
+    mongoUrl: mongoURI,
+    collectionName: "sessions",
+    touchAfter: 24 * 3600,
+  });
+  store.on("error", (err) => {
+    console.error("Session store error:", err.message);
+  });
 }
 
-app.use(session(sessionConfig))
-app.use(flash())
+const sessionConfig = {
+  name: "synapse.sid",
+  secret: process.env.SESSION_SECRET || "synapse-development-secret-change-before-deploy",
+  resave: false,
+  saveUninitialized: false,
+  ...(store ? { store } : {}),
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 1000 * 60 * 60 * 24 * 7,
+  },
+};
 
+app.use(session(sessionConfig));
+app.use(flash());
+app.use(middleware.attachCsrf);
 
-app.use(passport.initialize())
-app.use(passport.session())
-passport.use(new LocalStrategy({
-    usernameField: 'usn'
-},Student.authenticate()))
+app.use(passport.initialize());
+app.use(passport.session());
 
-passport.serializeUser(Student.serializeUser())
-passport.deserializeUser(Student.deserializeUser())
-app.use((req, res, next) => {
-    res.locals.currentUser = req.user;
-    res.locals.success = req.flash('success');
-    res.locals.error = req.flash('error');
-    res.locals.isRegistered = req.session.isRegistered;
-    next();
-})
+// Unified Passport LocalStrategy (supports User by email/USN/facultyId + legacy Student migration)
+passport.use(
+  new LocalStrategy(
+    { usernameField: "identifier", passwordField: "password" },
+    async (identifier, password, done) => {
+      try {
+        const raw = String(identifier || "").trim();
+        if (!raw || !password) {
+          return done(null, false, { message: "Please enter your email/USN and password." });
+        }
 
-app.use('/', authRouter)
-app.use('/', StudentRouter)
-app.use('/',ResourceRouter)
-app.use('/',SubjectRegisterRoute)
+        const lower = raw.toLowerCase();
+        const upper = raw.toUpperCase();
 
-app.use('/',FacultyInfoRoute)
-app.get('/', (req, res) => {
-    res.render('home.ejs')
-})
-app.use('/',ContributeRouter);
-app.use('/',resultRoute);
+        let user = await User.findOne({
+          $or: [{ email: lower }, { usn: upper }, { facultyId: upper }],
+        });
 
-app.use((req,res)=>{
-res.render('notfound.ejs')
-})
+        if (user) {
+          if (user.isActive === false) {
+            return done(null, false, {
+              message: "Your account is deactivated. Please contact an administrator.",
+            });
+          }
+          const valid = await user.verifyPassword(password);
+          if (!valid) {
+            return done(null, false, { message: "Invalid credentials. Please try again." });
+          }
+          return done(null, user);
+        }
 
-// Export the Express app for Vercel's serverless function handler.
+        // Fallback: legacy Student collection (passport-local-mongoose)
+        const legacyAuth = Student.authenticate();
+        legacyAuth(upper, password, async (err, studentUser, info) => {
+          if (err) return done(err);
+          if (!studentUser) {
+            return done(null, false, {
+              message: info?.message || "Invalid USN/email or password.",
+            });
+          }
+
+          // Seamlessly migrate legacy Student into unified User collection
+          try {
+            const existingByEmail = await User.findOne({
+              email: String(studentUser.email || `${upper.toLowerCase()}@synapse.local`).toLowerCase(),
+            });
+            if (existingByEmail) {
+              return done(null, existingByEmail);
+            }
+            const qrData =
+              studentUser.qrCodeString ||
+              (await generateQrDataUrl(`SYNAPSE:STUDENT:${studentUser.usn}`));
+
+            const migrated = new User({
+              name: studentUser.name,
+              email: String(studentUser.email || `${upper.toLowerCase()}@synapse.local`).toLowerCase(),
+              usn: studentUser.usn,
+              role: "student",
+              department: studentUser.department || "Computer Science and Engineering",
+              currentSemester: studentUser.currentSemester || 1,
+              phone: studentUser.phone,
+              qrCodeString: qrData,
+              studentProfile: studentUser._id,
+              registeredSubjects: studentUser.registeredSubjects || [],
+              isActive: true,
+            });
+            await migrated.setPassword(password);
+            await migrated.save();
+            return done(null, migrated);
+          } catch (migErr) {
+            // If migration fails, still authenticate legacy student safely
+            studentUser.role = "student";
+            return done(null, studentUser);
+          }
+        });
+      } catch (error) {
+        return done(error);
+      }
+    }
+  )
+);
+
+passport.serializeUser((user, done) => {
+  const model = user.constructor?.modelName || (user.role ? "User" : "Student");
+  done(null, { id: String(user._id), model });
+});
+
+passport.deserializeUser(async (payload, done) => {
+  try {
+    if (typeof payload === "string") {
+      const u = (await User.findById(payload).lean()) || (await Student.findById(payload).lean());
+      if (u && !u.role) u.role = "student";
+      return done(null, u || false);
+    }
+    const { id, model } = payload || {};
+    let user = null;
+    if (model === "Student") {
+      user = await Student.findById(id).lean();
+      if (user) user.role = "student";
+    } else {
+      user = await User.findById(id).lean();
+      if (!user) {
+        user = await Student.findById(id).lean();
+        if (user) user.role = "student";
+      }
+    }
+    if (!user || user.isActive === false) return done(null, false);
+    return done(null, user);
+  } catch (err) {
+    return done(err);
+  }
+});
+
+// Global template locals
+app.use(async (req, res, next) => {
+  res.locals.currentUser = req.user || null;
+  res.locals.success = req.flash("success");
+  res.locals.error = req.flash("error");
+  res.locals.isRegistered = Boolean(
+    req.session?.isRegistered || (req.user?.registeredSubjects && req.user.registeredSubjects.length > 0)
+  );
+  res.locals.currentPath = req.path;
+
+  try {
+    res.locals.siteConfig = await getSiteConfig();
+    if (req.user && req.user._id) {
+      res.locals.unreadNotificationsCount = await Notification.countDocuments({
+        recipient: req.user._id,
+        isRead: false,
+      });
+    } else {
+      res.locals.unreadNotificationsCount = 0;
+    }
+  } catch (e) {
+    res.locals.unreadNotificationsCount = 0;
+  }
+  next();
+});
+
+// Routes
+app.get("/", studentController.renderHome);
+app.use("/", authRouter);
+app.use("/", StudentRouter);
+app.use("/", ResourceRouter);
+app.use("/", SubjectRegisterRoute);
+app.use("/", FacultyInfoRoute);
+app.use("/", ContributeRouter);
+app.use("/", resultRoute);
+app.use("/admin", adminRouter);
+
+app.use((req, res) => {
+  res.status(404).render("notfound.ejs", { title: "Page Not Found" });
+});
+
+app.use((err, req, res, next) => {
+  console.error("Unhandled Express error:", err);
+  if (res.headersSent) return next(err);
+  req.flash("error", err.message || "Something went wrong.");
+  res.status(err.status || 500).render("notfound.ejs", { title: "Error" });
+});
+
 export default app;

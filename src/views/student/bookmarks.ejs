@@ -1,0 +1,49 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">SAVED LIBRARY</div>
+      <h1>My Bookmarks</h1>
+      <p>Quick access to the notes and question papers you saved for revision.</p>
+    </div>
+    <a href="/notes" class="btn btn-outline-brand">Explore More</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="synapse-panel h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-journal-bookmark me-2"></i>Saved Notes (<%= savedNotes.length %>)</h5>
+        <% if (savedNotes.length === 0) { %>
+          <p class="text-muted mb-0">No bookmarked notes yet.</p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% savedNotes.forEach((n) => { %>
+              <a href="/resources/note/<%= n._id %>" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0">
+                <div><strong><%= n.title || n.subject %></strong><br><small class="text-muted"><%= n.subcode %> · Sem <%= n.semester %></small></div>
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="synapse-panel h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-pdf me-2"></i>Saved PYQs (<%= savedPyqs.length %>)</h5>
+        <% if (savedPyqs.length === 0) { %>
+          <p class="text-muted mb-0">No bookmarked question papers yet.</p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% savedPyqs.forEach((p) => { %>
+              <a href="/resources/pyq/<%= p._id %>" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0">
+                <div><strong><%= p.title || p.subject %></strong><br><small class="text-muted"><%= p.subcode %> · <%= p.year %></small></div>
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,131 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">STUDENT PORTAL</div>
+      <h1>Welcome, <%= currentUser.name %></h1>
+      <p><%= currentUser.usn || currentUser.email %> · <%= currentUser.department || 'Campus Learner' %> · Semester <%= currentUser.currentSemester || 1 %></p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/addnotes" class="btn btn-brand"><i class="bi bi-cloud-upload me-2"></i>Upload Notes</a>
+      <a href="/student/profile" class="btn btn-outline-brand"><i class="bi bi-person-gear me-1"></i>Edit Profile</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <a href="/student/contributions" class="stat-card">
+        <span class="stat-label">MY CONTRIBUTIONS</span>
+        <strong class="stat-value"><%= contribStats.total %></strong>
+        <small class="text-muted"><%= contribStats.pending %> pending · <%= contribStats.approved %> approved</small>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="/bookmarks" class="stat-card">
+        <span class="stat-label">SAVED BOOKMARKS</span>
+        <strong class="stat-value"><%= bookmarksCount %></strong>
+        <small class="text-muted">Notes & PYQs saved</small>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="/my-subs" class="stat-card">
+        <span class="stat-label">REGISTERED SUBJECTS</span>
+        <strong class="stat-value"><%= registeredCount %></strong>
+        <small class="text-muted">View or register courses</small>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="/notifications" class="stat-card">
+        <span class="stat-label">NOTIFICATIONS</span>
+        <strong class="stat-value"><%= unreadCount %></strong>
+        <small class="text-muted">Unread alerts</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="synapse-panel mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-megaphone me-2"></i>Latest Announcements</h5>
+          <a href="/announcements" class="small fw-bold">View all</a>
+        </div>
+        <% if (!announcements || announcements.length === 0) { %>
+          <p class="text-muted mb-0">No active announcements right now.</p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% announcements.forEach((a) => { %>
+              <div class="p-3 rounded border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge bg-secondary-subtle text-secondary"><%= a.category.toUpperCase() %></span>
+                  <small class="text-muted"><%= new Date(a.createdAt).toLocaleDateString() %></small>
+                </div>
+                <strong class="d-block mb-1"><%= a.title %></strong>
+                <p class="small text-muted mb-0"><%= a.body %></p>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="synapse-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark me-2"></i>Recently Approved Notes</h5>
+          <a href="/notes" class="small fw-bold">Browse library</a>
+        </div>
+        <% if (!recentNotes || recentNotes.length === 0) { %>
+          <p class="text-muted mb-0">No notes published yet.</p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% recentNotes.forEach((n) => { %>
+              <a href="/resources/note/<%= n._id %>" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between align-items-center px-0">
+                <div>
+                  <strong class="d-block"><%= n.title || n.subject %></strong>
+                  <small class="text-muted"><%= n.subcode %> · Sem <%= n.semester %> · <%= n.department || '' %></small>
+                </div>
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="synapse-panel mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</h5>
+        <div class="d-grid gap-2">
+          <a href="/notes" class="btn btn-outline-brand text-start"><i class="bi bi-journal-richtext me-2"></i>Browse Notes Library</a>
+          <a href="/pyqs" class="btn btn-outline-brand text-start"><i class="bi bi-file-earmark-pdf me-2"></i>Browse Question Papers</a>
+          <a href="/addpyqs" class="btn btn-outline-brand text-start"><i class="bi bi-cloud-plus me-2"></i>Contribute Question Paper</a>
+          <a href="/result" class="btn btn-outline-brand text-start"><i class="bi bi-award me-2"></i>Check Academic Results</a>
+          <a href="/subject-registration" class="btn btn-outline-brand text-start"><i class="bi bi-bookmark-plus me-2"></i>Subject Registration</a>
+          <a href="/faculty" class="btn btn-outline-brand text-start"><i class="bi bi-people me-2"></i>Search Faculty Directory</a>
+        </div>
+      </div>
+
+      <div class="synapse-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Recent Contributions</h5>
+          <a href="/student/contributions" class="small fw-bold">See all</a>
+        </div>
+        <% if (!recentContribs || recentContribs.length === 0) { %>
+          <p class="text-muted small mb-0">You haven't uploaded any study materials yet.</p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-2">
+            <% recentContribs.forEach((c) => { %>
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-2">
+                <div>
+                  <strong class="d-block small"><%= c.title || c.subject %></strong>
+                  <small class="text-muted"><%= c.subcode %></small>
+                </div>
+                <span class="status-badge status-<%= c.status || 'approved' %>"><%= (c.status || 'approved').toUpperCase() %></span>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

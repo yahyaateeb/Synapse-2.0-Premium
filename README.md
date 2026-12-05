@@ -1,66 +1,73 @@
-# Synapse 2.0
+# SYNAPSE 2.0 Premium — Academic LMS & Collaboration Platform
 
-**Digital Student Information Management System**
+Synapse 2.0 Premium is a full-stack academic Learning Management System (LMS) and campus collaboration platform built with **Node.js, Express, EJS, MongoDB Atlas (Mongoose), Passport.js, Multer, and Cloudinary**, designed for **Vercel** serverless deployment and local development.
 
-Synapse is an Express.js + EJS application using MongoDB, Passport local authentication, Cloudinary uploads and server-rendered pages.
+## Key Portals & Features
+- **Unified Role-Based Authentication**: Single login (`/login`) supporting Email or Student USN across `student`, `faculty`, and `admin` roles, with automatic migration for legacy `Student` records, session persistence (`connect-mongo`), CSRF token protection, password reset flow, and account activation/deactivation.
+- **Admin Portal (`/admin/dashboard`)**: Platform statistics, user & role management, student contribution moderation (approve/reject with reason), resource & report moderation, Department & Subject CRUD, Live Faculty Directory CMS, Announcements CMS, Live Homepage CMS & Platform Settings (`SiteConfig`), and Activity Logs.
+- **Faculty Portal (`/faculty-portal/dashboard`)**: Faculty profile editing with Cloudinary photo upload, Notes/PYQ publishing, student contribution review queue, and department/student academic announcements.
+- **Student Portal (`/student/dashboard`)**: Personalized dashboard, profile editing, Campus QR ID, contribution history & status tracking, bookmarks, in-app notification center, subject registration, and academic results.
+- **Academic Resource Libraries (`/notes`, `/pyqs`)**: Search and filter by keyword, department, semester, and year, with embedded PDF preview, download tracking, star ratings & reviews, comments/discussions, bookmarks, and issue reporting.
 
-## Included modules
-- Student registration, login and session-based authentication
-- Student profile and QR ID views
-- Subject registration
-- Faculty directory
-- Notes and previous-year question paper library
-- Student contributions and Cloudinary uploads
-- Results pages
-- Responsive navigation and theme preference
+---
 
-## Requirements
-- Node.js 20 or newer
-- MongoDB Atlas (or a reachable MongoDB instance)
-- Cloudinary account for file uploads
+## 1. Local Setup (Windows PowerShell)
 
-## Run locally (Windows / VS Code)
-1. Extract the ZIP and open the `Synapse-2.0` folder in VS Code.
-2. Open the VS Code terminal in that folder.
-3. Install packages:
-
+1. **Extract the project** and open the folder in Visual Studio Code.
+2. **Open a PowerShell terminal** in the project root and install dependencies:
    ```powershell
    npm install
    ```
-
-4. Copy `.env.example` to `.env` and replace the placeholder values. Set `DB_URI` to your MongoDB connection string and enter your Cloudinary credentials.
-5. Start the development server:
-
+3. **Create your local `.env` file** from `.env.example` (never commit `.env` to GitHub):
    ```powershell
-   npm run dev
+   Copy-Item .env.example .env
    ```
+4. **Edit `.env`** and fill in your rotated credentials:
+   - `DB_URI` — Your MongoDB Atlas connection string (`mongodb+srv://<username>:<password>@synapsecluster.y0h6wz8.mongodb.net/synapse?retryWrites=true&w=majority`).
+   - `SESSION_SECRET` — A random string of at least 32 characters.
+   - `CLOUD_NAME`, `CLOUD_KEY`, `CLOUD_SECRET` — Your Cloudinary credentials.
 
-6. Open `http://localhost:3000`.
+---
 
-## Environment variables
-- `NODE_ENV`: use `development` locally and `production` on Vercel
-- `PORT`: local server port (defaults to 3000)
-- `DB_URI`: MongoDB connection string
-- `SESSION_SECRET`: long, random session secret
-- `CLOUD_NAME`, `CLOUD_KEY`, `CLOUD_SECRET`: Cloudinary credentials used for uploads
+## 2. Create the First Administrator Securely
 
-Never commit `.env` or paste production credentials into source code.
+Admin accounts cannot be created through public registration. Run the interactive bootstrap command:
+```powershell
+npm run create-admin
+```
+Enter your Admin Name, Email, Department, and a strong Password (8+ characters).
 
-## Vercel static assets
-The `public/` directory at the repository root is the Vercel static-asset directory. It mirrors `src/public/` so URLs such as `/stylesheets/app.css`, `/javascript/theme.js`, and `/brand/synapse-mark.svg` are served by Vercel's CDN. Keep both directories in sync when adding or changing frontend assets. Express `express.static()` remains enabled for local development.
+---
 
-## Deploy to Vercel
-This project uses a Vercel Node.js function at `api/index.js`. The Express application is exported from `src/index.js`; the local listener is isolated in `src/server.js`.
+## 3. Run Locally
 
-1. Push the complete `Synapse-2.0` folder to a private or public GitHub repository. Ensure `.env` is not committed.
-2. In Vercel, choose **Add New → Project**, import that GitHub repository, and set the Root Directory to `Synapse-2.0` if the repository contains a parent folder.
-3. Use the default Node.js build settings. No frontend build command is required.
-4. In **Project Settings → Environment Variables**, add `NODE_ENV=production`, `DB_URI`, `SESSION_SECRET`, `CLOUD_NAME`, `CLOUD_KEY`, and `CLOUD_SECRET` for Production (and Preview if needed).
-5. In MongoDB Atlas, add the Vercel deployment's outbound access as permitted by your security policy. For initial testing, Atlas Network Access may temporarily allow `0.0.0.0/0`; use stronger network restrictions where your hosting/network setup supports them.
-6. Deploy. Test the homepage, registration, login/logout, student pages, subject registration, faculty pages, notes/PYQ browsing and uploads.
+```powershell
+npm run dev
+```
+Or for production mode:
+```powershell
+npm start
+```
+Open `http://localhost:3000` in your browser.
 
-## Important production notes
-- MongoDB Atlas and Cloudinary are external services and must be configured before the corresponding features can work.
-- Existing student/faculty/course/result content is not automatically populated; add or import the real institution data before public launch.
-- Test with a separate staging database before using real student records.
-- Do not use real student personal information until access controls and data handling have been reviewed.
+---
+
+## 4. Deploy to Vercel
+
+1. Push your updated repository to **GitHub** (verify `.gitignore` excludes `.env` and `node_modules`).
+2. In the **Vercel Dashboard**, import or redeploy the GitHub repository.
+3. Go to **Project Settings -> Environment Variables** and add:
+   - `NODE_ENV` = `production`
+   - `DB_URI` = your MongoDB Atlas connection string
+   - `SESSION_SECRET` = your 32+ character secret
+   - `CLOUD_NAME`, `CLOUD_KEY`, `CLOUD_SECRET` = your Cloudinary credentials
+4. In **MongoDB Atlas -> Network Access**, allow Vercel's IP access or configure your cluster network policy appropriately, and ensure the database user password has been rotated from any previously exposed credentials.
+5. Redeploy on Vercel.
+
+---
+
+## 5. Verification Checklist
+
+- **Student**: Register at `/register`, sign in at `/login`, browse `/notes` and `/pyqs`, bookmark & comment on `/resources/note/:id`, upload a contribution at `/addnotes` (verify status is `PENDING` on `/student/contributions`), and confirm `/admin/dashboard` redirects with a permission error.
+- **Faculty**: Sign in as a faculty user, open `/faculty-portal/dashboard`, update profile & photo at `/faculty-portal/profile`, review pending student contributions at `/faculty-portal/contributions`, and publish an announcement at `/faculty-portal/announcements`.
+- **Admin**: Sign in with the account created via `npm run create-admin`, open `/admin/dashboard`, manage users at `/admin/users`, approve/reject contributions at `/admin/contributions`, add a department/subject at `/admin/academics`, edit homepage text at `/admin/cms`, and verify changes appear live on `/home`.

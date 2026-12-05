@@ -1,46 +1,41 @@
 import Result from "../models/result.model.js";
+import Student from "../models/student.model.js";
 
+const renderSearch = (req, res) => {
+  res.render("result/searchResult.ejs", { title: "Check Academic Results" });
+};
 
-
-const seedResult=(req,res)=> {
-  dummyResults.forEach(async result => {
-    const student = new Result({
-      name: result.name,
-      usn: result.usn,
-      subjects: result.subjects
-    });
-    try {
-      await student.save();
-      console.log(`Saved: ${result.name}`);
-    } catch (err) {
-      console.error(`Error saving ${result.name}:`, err.message);
+const findResult = async (req, res) => {
+  try {
+    const usn = String(req.body.usn || "").trim().toUpperCase();
+    if (!usn) {
+      req.flash("error", "Please enter a valid USN.");
+      return res.redirect("/result");
     }
-  });
-res.send("added succesfully")
-}
 
+    const studentDoc = await Student.findOne({ usn }).lean();
+    const resultDoc = studentDoc
+      ? await Result.findOne({ student: studentDoc._id }).sort({ semester: -1 }).lean()
+      : await Result.findOne({ usn }).lean();
 
-const renderSearch=(req,res)=>{
-res.render('result/searchResult.ejs');
-}
+    if (resultDoc) {
+      return res.render("result/result.ejs", {
+        title: `Result — ${usn}`,
+        student: { ...(studentDoc || {}), ...resultDoc, name: studentDoc?.name || resultDoc.name || usn, usn },
+      });
+    }
 
+    req.flash("error", "No results found for that USN.");
+    return res.redirect("/result");
+  } catch (err) {
+    console.error("Result lookup error:", err);
+    req.flash("error", "Unable to look up result right now.");
+    return res.redirect("/result");
+  }
+};
 
-const findResult=async (req,res)=>{
-const {usn}=req.body;
-console.log(usn)
-const student= await Result.findOne({usn:usn}).populate('subjects')
-console.log(student);
-if(student) res.render('result/result',{student});
-else {
-req.flash('error','Enter the correct USN');
-res.redirect('/result')
-}
-}
-
-
-const result={
-renderSearch,
-findResult,
-seedResult
-}
-export default result
+const result = {
+  renderSearch,
+  findResult,
+};
+export default result;

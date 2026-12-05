@@ -1,0 +1,101 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ADMINISTRATION</div>
+      <h1>Admin Control Center</h1>
+      <p>Complete platform oversight, moderation, user management, and live CMS.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/addnotes" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i>Upload Notes</a>
+      <a href="/admin/cms" class="btn btn-outline-brand"><i class="bi bi-sliders me-1"></i>Live CMS</a>
+    </div>
+  </div>
+
+  <%- include('./_nav.ejs') %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-label">STUDENTS</span>
+        <strong class="stat-value"><%= stats.totalStudents %></strong>
+        <small class="text-muted">Registered learners</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-label">FACULTY & ADMINS</span>
+        <strong class="stat-value"><%= stats.totalFaculty %> / <%= stats.totalAdmins %></strong>
+        <small class="text-muted">Faculty / Administrators</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-label">TOTAL RESOURCES</span>
+        <strong class="stat-value"><%= stats.totalResources %></strong>
+        <small class="text-muted"><%= stats.approvedContributions %> approved · <%= stats.rejectedContributions %> rejected</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="/admin/contributions" class="stat-card">
+        <span class="stat-label">PENDING QUEUE</span>
+        <strong class="stat-value text-warning"><%= stats.pendingContributions %></strong>
+        <small class="text-muted">Awaiting review</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="synapse-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Recent Registrations</h5>
+          <a href="/admin/users" class="small fw-bold">Manage users</a>
+        </div>
+        <% if (!recentUsers || recentUsers.length === 0) { %>
+          <p class="text-muted mb-0">No users registered yet.</p>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table synapse-table align-middle mb-0">
+              <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                <% recentUsers.forEach((u) => { %>
+                  <tr>
+                    <td><strong><%= u.name %></strong><br><small class="text-muted"><%= u.email %></small></td>
+                    <td><span class="resource-code-pill"><%= u.role.toUpperCase() %></span></td>
+                    <td><span class="status-badge <%= u.isActive ? 'status-approved' : 'status-rejected' %>"><%= u.isActive ? 'ACTIVE' : 'INACTIVE' %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="synapse-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Recent Platform Activity</h5>
+          <a href="/admin/logs" class="small fw-bold">Full log</a>
+        </div>
+        <% if (!recentLogs || recentLogs.length === 0) { %>
+          <p class="text-muted mb-0">No activity recorded yet.</p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-2">
+            <% recentLogs.forEach((log) => { %>
+              <div class="border-bottom pb-2 small">
+                <div class="d-flex justify-content-between">
+                  <strong><%= log.action %></strong>
+                  <span class="text-muted"><%= new Date(log.createdAt).toLocaleString() %></span>
+                </div>
+                <div class="text-muted"><%= log.actorName %> (<%= log.actorRole %>) — <%= log.details %></div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

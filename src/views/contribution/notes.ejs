@@ -1,60 +1,74 @@
-<%layout('layout/boilerplate.ejs')%>
-    <div class="container">
-        <div class="card shadow-lg p-4">
-            <h4 class="mb-4 text-center">Upload Module Content</h4>
-            <form action="/addnotes" method="POST" novalidate class="needs-validation" enctype="multipart/form-data">
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="subcode" class="form-label fw-semibold">Subject Code</label>
-                        <input type="text" class="form-control" id="subcode" name="subcode"
-                            placeholder="Enter Subject Code" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="subject" class="form-label fw-semibold">Subject</label>
-                        <input type="text" class="form-control" id="subject" name="subject"
-                            placeholder="Enter subject name" required>
-                    </div>
-                </div>
+<% layout('layout/boilerplate.ejs') %>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="semester" class="form-label fw-semibold">Select your semester</label>
-                        <select class="form-select" id="semester" name="semester" required>
-                            <option value="" selected disabled>Select your semester</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                            <option value="7">7</option>
-                            <option value="8">8</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="module" class="form-label fw-semibold">Select the module</label>
-                        <select class="form-select" id="module" name="module" required>
-                            <option value="" selected disabled>Select your module</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-8">
-                        <label for="file" class="form-label fw-semibold">Choose file</label>
-                        <input class="form-control" type="file" id="notes" name="notes" multiple required>
-                        <p style="color: red;">currently upload support upto 10MB files only<p>
-                                            <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Submit</button>
-                    </div>
-                    </div>
-
-                </div>
-            </form>
-        </div>
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">CONTRIBUTE KNOWLEDGE</div>
+      <h1>Upload Module Notes</h1>
+      <p>
+        <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'faculty')) { %>
+          Your upload will be published directly to the Notes Library.
+        <% } else { %>
+          Student contributions are reviewed by faculty or admins before appearing in the public library.
+        <% } %>
+      </p>
     </div>
+    <a href="/notes" class="btn btn-outline-brand">Browse Notes</a>
+  </div>
+
+  <div class="synapse-panel">
+    <form action="/addnotes?_csrf=<%= csrfToken %>" method="POST" novalidate class="needs-validation" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="title" class="form-label fw-semibold">Resource Title</label>
+          <input type="text" class="form-control" id="title" name="title" placeholder="e.g. DBMS Module 1 Complete Notes" required>
+        </div>
+        <div class="col-md-6">
+          <label for="department" class="form-label fw-semibold">Department</label>
+          <select class="form-select" id="department" name="department" required>
+            <% (departments || []).forEach((d) => { %>
+              <option value="<%= d.name %>" <%= currentUser?.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="subcode" class="form-label fw-semibold">Subject Code</label>
+          <input type="text" class="form-control" id="subcode" name="subcode" placeholder="e.g. 22CS42" required>
+        </div>
+        <div class="col-md-4">
+          <label for="subject" class="form-label fw-semibold">Subject Name</label>
+          <input type="text" class="form-control" id="subject" name="subject" placeholder="Enter subject name" required>
+        </div>
+        <div class="col-md-4">
+          <label for="academicYear" class="form-label fw-semibold">Academic Year</label>
+          <input type="text" class="form-control" id="academicYear" name="academicYear" placeholder="e.g. 2025-26">
+        </div>
+        <div class="col-md-6">
+          <label for="semester" class="form-label fw-semibold">Semester</label>
+          <select class="form-select" id="semester" name="semester" required>
+            <option value="" selected disabled>Select semester</option>
+            <% for (let s = 1; s <= 8; s++) { %><option value="<%= s %>">Semester <%= s %></option><% } %>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="module" class="form-label fw-semibold">Module</label>
+          <select class="form-select" id="module" name="module" required>
+            <option value="" selected disabled>Select module</option>
+            <% for (let m = 1; m <= 5; m++) { %><option value="<%= m %>">Module <%= m %></option><% } %>
+          </select>
+        </div>
+        <div class="col-12">
+          <label for="description" class="form-label fw-semibold">Description (Topics Covered)</label>
+          <textarea class="form-control" id="description" name="description" rows="2" placeholder="Briefly summarize the topics covered in this PDF..."></textarea>
+        </div>
+        <div class="col-md-8">
+          <label for="notes" class="form-label fw-semibold">PDF File (Max 10MB)</label>
+          <input class="form-control" type="file" id="notes" name="notes" accept="application/pdf" required>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-brand w-100"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Notes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

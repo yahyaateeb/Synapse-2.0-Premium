@@ -1,0 +1,78 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">FACULTY PORTAL</div>
+      <h1>Publish Academic Announcements</h1>
+      <p>Notify students in your department or across campus.</p>
+    </div>
+    <a href="/faculty-portal/dashboard" class="btn btn-outline-brand">Dashboard</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">New Announcement</h5>
+        <form action="/faculty-portal/announcements" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Title</label>
+            <input type="text" name="title" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              <option value="academic">Academic</option>
+              <option value="exam">Examination</option>
+              <option value="event">Event</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Audience</label>
+            <select name="targetAudience" class="form-select">
+              <option value="students">All Students</option>
+              <option value="department">Specific Department</option>
+              <option value="all">Everyone</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department (if targeted)</label>
+            <select name="targetDepartment" class="form-select">
+              <% (departments || []).forEach((d) => { %>
+                <option value="<%= d.name %>" <%= currentUser.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Message</label>
+            <textarea name="body" class="form-control" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-brand w-100">Publish Notice</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">My Published Notices (<%= announcements.length %>)</h5>
+        <% if (announcements.length === 0) { %>
+          <p class="text-muted mb-0">No announcements published yet.</p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% announcements.forEach((a) => { %>
+              <div class="p-3 rounded border">
+                <div class="d-flex justify-content-between mb-1">
+                  <strong><%= a.title %></strong>
+                  <small class="text-muted"><%= new Date(a.createdAt).toLocaleDateString() %></small>
+                </div>
+                <p class="small text-muted mb-0"><%= a.body %></p>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

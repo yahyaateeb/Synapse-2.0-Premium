@@ -1,69 +1,82 @@
 <% layout('layout/boilerplate.ejs')%>
 
-    <div class="container d-flex justify-content-center align-items-center mt-5">
-        <div class="row">
-            <div class="col-md-6 offset-md-3 col-xl-4 offset-xl-4">
-                <div class="card shadow">
-                    <img src="pdacollege.jpeg"
-                        alt="" class="card-img-top" />
-                    <div class="card-body">
-                        <h5 class="card-title">Register</h5>
-                        <form action="/register" method="POST" class="needs-validation" novalidate>
-                            <div class="mb-3">
-                                <label class="form-label" for="username">Full Name</label>
-                                <input class="form-control" type="text" id="username" name="username" autofocus required>
-                                <div class="valid-feedback">
-                                    Looks good!
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="usn">Student USN</label>
-                                <input class="form-control" type="text" id="usn" name="usn" placeholder="e.g. 3PD22CS001" required maxlength="20" style="text-transform:uppercase">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="department">Department</label>
-                                <select class="form-select" id="department" name="department" required>
-                                    <option value="" selected disabled>Select department</option>
-                                    <option value="Computer Science and Engineering">Computer Science and Engineering</option>
-                                    <option value="Computer Science and Design">Computer Science and Design</option>
-                                    <option value="Information Science and Engineering">Information Science and Engineering</option>
-                                    <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
-                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
-                                    <option value="Civil Engineering">Civil Engineering</option>
-                                    <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="currentSemester">Current semester</label>
-                                <select class="form-select" id="currentSemester" name="currentSemester" required>
-                                    <% for (let sem = 1; sem <= 8; sem++) { %><option value="<%= sem %>"><%= sem %></option><% } %>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="phone">Phone Number</label>
-                                <input class="form-control" type="text" id="phone" name="phone" required maxlength="10">
-                                <div class="valid-feedback">
-                                    Looks good!
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="email">Email</label>
-                                <input class="form-control" type="email" id="email" name="email" required>
-                                <div class="valid-feedback">
-                                    Looks good!
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="password">Password</label>
-                                <input class="form-control" type="password" id="password" name="password" required>
-                                <div class="valid-feedback">
-                                    Looks good!
-                                </div>
-                            </div>
-                            <button class="btn btn-success btn-block">Register</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="auth-page-shell">
+  <div class="auth-card card auth-card-wide">
+    <div class="auth-card-image-wrap">
+      <img src="/pdacollege.jpeg" alt="PDA College campus" class="auth-card-image" />
+      <div class="auth-image-overlay"></div>
+      <div class="auth-image-caption"><span>JOIN SYNAPSE</span><strong>Learn, contribute, grow.</strong></div>
     </div>
+    <div class="auth-card-body">
+      <span class="auth-kicker">CREATE ACCOUNT</span>
+      <h1 class="auth-title">Register<span>.</span></h1>
+      <p class="auth-subtitle">Create your Synapse academic account.</p>
+
+      <% if (siteConfig && siteConfig.allowStudentRegistration === false) { %>
+        <div class="alert alert-warning">Self-registration is currently disabled by the administrator.</div>
+      <% } else { %>
+      <form action="/register" method="POST" class="needs-validation auth-form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <% if (siteConfig && siteConfig.allowFacultyRegistration) { %>
+          <div class="mb-3">
+            <label class="form-label" for="accountType">Account Type</label>
+            <select class="form-select" id="accountType" name="accountType">
+              <option value="student" selected>Student</option>
+              <option value="faculty">Faculty (Requires Admin Activation)</option>
+            </select>
+          </div>
+        <% } %>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="username">Full Name</label>
+            <input class="form-control" type="text" id="username" name="username" placeholder="Your full name" autofocus required>
+            <div class="invalid-feedback">Please enter your full name.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="usn">Student USN</label>
+            <input class="form-control" type="text" id="usn" name="usn" placeholder="e.g. 3PD22CS001" maxlength="20" style="text-transform:uppercase" required>
+            <div class="invalid-feedback">Please enter your USN.</div>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="department">Department</label>
+            <select class="form-select" id="department" name="department" required>
+              <option value="" selected disabled>Select department</option>
+              <% (departments || []).forEach((dept) => { %>
+                <option value="<%= dept.name %>"><%= dept.name %></option>
+              <% }) %>
+            </select>
+            <div class="invalid-feedback">Select your department.</div>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="currentSemester">Current Semester</label>
+            <select class="form-select" id="currentSemester" name="currentSemester" required>
+              <% for (let sem = 1; sem <= 8; sem++) { %>
+                <option value="<%= sem %>">Semester <%= sem %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" type="email" id="email" name="email" placeholder="you@college.edu" required>
+            <div class="invalid-feedback">Valid email required.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input class="form-control" type="text" id="phone" name="phone" placeholder="10-digit number" maxlength="15">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="password">Password (min 6 characters)</label>
+            <input class="form-control" type="password" id="password" name="password" minlength="6" placeholder="Create a strong password" required>
+            <div class="invalid-feedback">Password must be at least 6 characters.</div>
+          </div>
+        </div>
+
+        <button class="btn btn-brand auth-submit mt-4" type="submit">Create Account <i class="bi bi-arrow-right ms-2"></i></button>
+      </form>
+      <% } %>
+      <p class="auth-register-note">Already have an account? <a href="/login">Sign in</a></p>
+    </div>
+  </div>
+</section>

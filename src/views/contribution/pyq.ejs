@@ -1,52 +1,65 @@
-<%layout('layout/boilerplate.ejs')%>
-    <div class="container">
-        <div class="card shadow-lg p-4">
-            <h4 class="mb-4 text-center">Upload Previous Year Papers</h4>
-            <form action="/addpyqs" method="POST" novalidate class="needs-validation" enctype="multipart/form-data">
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="subcode" class="form-label fw-semibold">Subject Code</label>
-                        <input type="text" class="form-control" id="subcode" name="subcode"
-                            placeholder="Enter Subject Code" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="subject" class="form-label fw-semibold">Subject</label>
-                        <input type="text" class="form-control" id="subject" name="subject"
-                            placeholder="Enter subject name" required>
-                    </div>
-                </div>
+<% layout('layout/boilerplate.ejs') %>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="semester" class="form-label fw-semibold">Select your semester</label>
-                        <select class="form-select" id="semester" name="semester" required>
-                            <option value="" selected disabled>Select your semester</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                            <option value="7">7</option>
-                            <option value="8">8</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="year" class="form-label fw-semibold">Enter Year</label>
-                        <input type="text" class="form-control" id="year" name="year"
-                            placeholder="Enter the year" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-8">
-                        <label for="image" class="form-label fw-semibold">Choose file</label>
-                        <input class="form-control" type="file" id="pyqs" name="pyqs" multiple required>
-                    </div>
-                    <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Submit</button>
-                    </div>
-                </div>
-            </form>
-        </div>
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">CONTRIBUTE QUESTION PAPERS</div>
+      <h1>Upload Previous Year Paper</h1>
+      <p>Upload a PDF or multiple page images (automatically stitched into one PDF). Max 10MB.</p>
     </div>
+    <a href="/pyqs" class="btn btn-outline-brand">Browse PYQs</a>
+  </div>
+
+  <div class="synapse-panel">
+    <form action="/addpyqs?_csrf=<%= csrfToken %>" method="POST" novalidate class="needs-validation" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="title" class="form-label fw-semibold">Paper Title</label>
+          <input type="text" class="form-control" id="title" name="title" placeholder="e.g. Operating Systems Jan 2025" required>
+        </div>
+        <div class="col-md-6">
+          <label for="department" class="form-label fw-semibold">Department</label>
+          <select class="form-select" id="department" name="department" required>
+            <% (departments || []).forEach((d) => { %>
+              <option value="<%= d.name %>" <%= currentUser?.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="subcode" class="form-label fw-semibold">Subject Code</label>
+          <input type="text" class="form-control" id="subcode" name="subcode" placeholder="e.g. 22CS51" required>
+        </div>
+        <div class="col-md-4">
+          <label for="subject" class="form-label fw-semibold">Subject Name</label>
+          <input type="text" class="form-control" id="subject" name="subject" placeholder="Enter subject name" required>
+        </div>
+        <div class="col-md-4">
+          <label for="examType" class="form-label fw-semibold">Exam Type</label>
+          <select class="form-select" id="examType" name="examType">
+            <option value="Main">Main / Semester End</option>
+            <option value="Supplementary">Supplementary</option>
+            <option value="Internal">Internal / CIE</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="semester" class="form-label fw-semibold">Semester</label>
+          <select class="form-select" id="semester" name="semester" required>
+            <option value="" selected disabled>Select semester</option>
+            <% for (let s = 1; s <= 8; s++) { %><option value="<%= s %>">Semester <%= s %></option><% } %>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="year" class="form-label fw-semibold">Examination Year</label>
+          <input type="text" class="form-control" id="year" name="year" placeholder="e.g. 2025" required>
+        </div>
+        <div class="col-md-8">
+          <label for="pyqs" class="form-label fw-semibold">PDF or Page Images (JPG/PNG)</label>
+          <input class="form-control" type="file" id="pyqs" name="pyqs" accept="application/pdf,image/*" multiple required>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-brand w-100"><i class="bi bi-cloud-arrow-up me-2"></i>Submit PYQ</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -2,15 +2,27 @@
 
 <%
   const displayName = currentUser && currentUser.name ? currentUser.name : 'Learner';
+  const cfg = typeof siteConfig !== 'undefined' && siteConfig ? siteConfig : {};
+  const bulletins = Array.isArray(cfg.bulletinItems) && cfg.bulletinItems.length ? cfg.bulletinItems : [
+    { tag: '01 / DISCOVER', title: 'Explore the notes library', description: 'Browse subject notes and shared learning resources.' },
+    { tag: '02 / CONTRIBUTE', title: 'Make learning collaborative', description: 'Upload notes and previous year question papers.' },
+    { tag: '03 / CONNECT', title: 'Your academic space, together', description: 'Use Synapse to bring your campus resources into one place.' }
+  ];
+  const portalHref = currentUser
+    ? (currentUser.role === 'admin' ? '/admin/dashboard' : currentUser.role === 'faculty' ? '/faculty-portal/dashboard' : '/student/dashboard')
+    : '/login';
+  const portalLabel = currentUser
+    ? (currentUser.role === 'admin' ? 'Open Admin Portal' : currentUser.role === 'faculty' ? 'Open Faculty Portal' : 'Open Student Dashboard')
+    : 'Sign in to continue';
 %>
 <div class="dashboard-shell">
   <section class="dashboard-hero">
     <div class="hero-grain" aria-hidden="true"></div>
     <div class="hero-copy">
-      <div class="hero-kicker"><span class="kicker-pulse"></span> YOUR CAMPUS, CONNECTED</div>
-      <p class="hero-date">THE SYNAPSE EXPERIENCE</p>
-      <h1>Make space for<br><em>what’s next.</em></h1>
-      <p class="hero-description">A thoughtful space for your academics, shared knowledge and the people who make campus life better.</p>
+      <div class="hero-kicker"><span class="kicker-pulse"></span> <%= cfg.heroKicker || 'YOUR CAMPUS, CONNECTED' %></div>
+      <p class="hero-date"><%= cfg.heroDateLabel || 'THE SYNAPSE EXPERIENCE' %></p>
+      <h1><%= cfg.heroTitleLine1 || 'Make space for' %><br><em><%= cfg.heroTitleAccent || 'what’s next.' %></em></h1>
+      <p class="hero-description"><%= cfg.heroDescription || 'A thoughtful space for your academics, shared knowledge and the people who make campus life better.' %></p>
       <div class="hero-actions">
         <a href="/notes" class="btn btn-brand btn-lg"><i class="bi bi-journal-bookmark me-2"></i>Explore the library <i class="bi bi-arrow-up-right ms-2"></i></a>
         <a href="/pyqs" class="hero-text-link">Prepare with PYQs <i class="bi bi-arrow-right"></i></a>
@@ -44,19 +56,11 @@
       <h2><%= currentUser ? 'Welcome back, ' + displayName : 'Welcome to your space.' %></h2>
       <p>Everything you need to keep moving, all in one place.</p>
     </div>
-    <% if (currentUser) { %>
-      <a href="/student/<%= currentUser.usn %>" class="profile-shortcut">
-        <span class="profile-shortcut-avatar"><i class="bi bi-person-fill"></i></span>
-        <span><small>YOUR PROFILE</small><strong>View student ID</strong></span>
-        <i class="bi bi-arrow-up-right"></i>
-      </a>
-    <% } else { %>
-      <a href="/login" class="profile-shortcut">
-        <span class="profile-shortcut-avatar"><i class="bi bi-person"></i></span>
-        <span><small>YOUR SYNAPSE</small><strong>Sign in to continue</strong></span>
-        <i class="bi bi-arrow-up-right"></i>
-      </a>
-    <% } %>
+    <a href="<%= portalHref %>" class="profile-shortcut">
+      <span class="profile-shortcut-avatar"><i class="bi <%= currentUser ? 'bi-person-fill' : 'bi-person' %>"></i></span>
+      <span><small><%= currentUser ? (currentUser.role || 'student').toUpperCase() + ' PORTAL' : 'YOUR SYNAPSE' %></small><strong><%= portalLabel %></strong></span>
+      <i class="bi bi-arrow-up-right"></i>
+    </a>
   </section>
 
   <section class="workspace-section">
@@ -99,10 +103,23 @@
     </div>
 
     <div class="bulletin-panel">
-      <div class="bulletin-heading"><div><div class="section-eyebrow">AROUND SYNAPSE</div><h2>Campus bulletin</h2></div><span class="bulletin-mark"><i class="bi bi-megaphone"></i></span></div>
-      <div class="bulletin-item"><span class="bulletin-dot"></span><div><span class="bulletin-meta">01 / DISCOVER</span><strong>Explore the notes library</strong><p>Browse subject notes and shared learning resources.</p></div></div>
-      <div class="bulletin-item"><span class="bulletin-dot"></span><div><span class="bulletin-meta">02 / CONTRIBUTE</span><strong>Make learning collaborative</strong><p>Upload notes and previous year question papers.</p></div></div>
-      <div class="bulletin-item"><span class="bulletin-dot"></span><div><span class="bulletin-meta">03 / CONNECT</span><strong>Your academic space, together</strong><p>Use Synapse to bring your campus resources into one place.</p></div></div>
+      <div class="bulletin-heading"><div><div class="section-eyebrow">AROUND SYNAPSE</div><h2>Campus bulletin</h2></div><a href="/announcements" class="bulletin-mark" title="View all notices"><i class="bi bi-megaphone"></i></a></div>
+      <% if (typeof announcements !== 'undefined' && announcements && announcements.length > 0) { %>
+        <% announcements.slice(0, 3).forEach((ann, idx) => { %>
+          <div class="bulletin-item">
+            <span class="bulletin-dot"></span>
+            <div>
+              <span class="bulletin-meta"><%= ann.category.toUpperCase() %> · <%= new Date(ann.createdAt).toLocaleDateString() %></span>
+              <strong><%= ann.title %></strong>
+              <p><%= ann.body.length > 110 ? ann.body.slice(0, 110) + '…' : ann.body %></p>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <% bulletins.forEach((b) => { %>
+          <div class="bulletin-item"><span class="bulletin-dot"></span><div><span class="bulletin-meta"><%= b.tag %></span><strong><%= b.title %></strong><p><%= b.description %></p></div></div>
+        <% }) %>
+      <% } %>
     </div>
   </section>
 

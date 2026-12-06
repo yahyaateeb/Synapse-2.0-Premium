@@ -55,13 +55,12 @@ const mongoURI = process.env.DB_URI;
 let store;
 if (mongoURI) {
   store = MongoDBStore.create({
-    mongoUrl: mongoURI,
-    collectionName: "sessions",
-    touchAfter: 24 * 3600,
-  });
-  store.on("error", (err) => {
-    console.error("Session store error:", err.message);
-  });
+  mongoUrl: mongoURI,
+  collectionName: "sessions",
+  touchAfter: 24 * 3600,
+  mongoOptions: { serverSelectionTimeoutMS: 7000, maxPoolSize: 3 },
+});
+
 }
 
 const sessionConfig = {

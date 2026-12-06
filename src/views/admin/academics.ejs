@@ -1,0 +1,95 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ADMINISTRATION</div>
+      <h1>Departments & Subjects</h1>
+      <p>Manage academic departments and subject catalogs stored in MongoDB.</p>
+    </div>
+  </div>
+
+  <%- include('./_nav.ejs') %>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="synapse-panel mb-4">
+        <h5 class="fw-bold mb-3">Add Department</h5>
+        <form action="/admin/departments" method="POST" class="row g-2">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="col-md-6"><input type="text" name="name" class="form-control" placeholder="Department Name" required></div>
+          <div class="col-md-3"><input type="text" name="code" class="form-control" placeholder="Code (CSE)" required></div>
+          <div class="col-md-3"><button class="btn btn-brand w-100">Add</button></div>
+        </form>
+      </div>
+
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">Departments (<%= departments.length %>)</h5>
+        <div class="table-responsive">
+          <table class="table synapse-table align-middle mb-0">
+            <thead><tr><th>Code</th><th>Name</th><th>Action</th></tr></thead>
+            <tbody>
+              <% departments.forEach((d) => { %>
+                <tr>
+                  <td><span class="resource-code-pill"><%= d.code %></span></td>
+                  <td><%= d.name %></td>
+                  <td>
+                    <form action="/admin/departments/<%= d._id %>/delete" method="POST" onsubmit="return confirm('Delete department?');">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="synapse-panel mb-4">
+        <h5 class="fw-bold mb-3">Add Subject</h5>
+        <form action="/admin/subjects" method="POST" class="row g-2">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="col-md-4"><input type="text" name="code" class="form-control" placeholder="Code (22CS51)" required></div>
+          <div class="col-md-8"><input type="text" name="name" class="form-control" placeholder="Subject Name" required></div>
+          <div class="col-md-5">
+            <select name="category" class="form-select" required>
+              <option value="CORE">CORE</option>
+              <option value="PROFESSIONAL_ELECTIVE">PROFESSIONAL_ELECTIVE</option>
+              <option value="OPEN_ELECTIVE">OPEN_ELECTIVE</option>
+            </select>
+          </div>
+          <div class="col-md-3"><input type="number" name="semester" class="form-control" placeholder="Sem" min="1" max="8" value="1"></div>
+          <div class="col-md-2"><input type="number" name="credits" class="form-control" placeholder="Cr" min="0" max="10" value="4"></div>
+          <div class="col-md-2"><button class="btn btn-brand w-100">Add</button></div>
+        </form>
+      </div>
+
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">Subjects (<%= subjects.length %>)</h5>
+        <div class="table-responsive">
+          <table class="table synapse-table align-middle mb-0">
+            <thead><tr><th>Code</th><th>Name</th><th>Sem</th><th>Action</th></tr></thead>
+            <tbody>
+              <% subjects.forEach((s) => { %>
+                <tr>
+                  <td><span class="resource-code-pill"><%= s.code %></span></td>
+                  <td><%= s.name %><br><small class="text-muted"><%= s.category %></small></td>
+                  <td><%= s.semester || '-' %></td>
+                  <td>
+                    <form action="/admin/subjects/<%= s._id %>/delete" method="POST" onsubmit="return confirm('Delete subject?');">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

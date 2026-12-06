@@ -1,0 +1,83 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">CONTRIBUTION HISTORY</div>
+      <h1>My Uploaded Resources</h1>
+      <p>Track approval status, moderator feedback, and downloads for your submissions.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/addnotes" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i>Add Notes</a>
+      <a href="/addpyqs" class="btn btn-outline-brand"><i class="bi bi-plus-lg me-1"></i>Add PYQ</a>
+    </div>
+  </div>
+
+  <div class="synapse-panel mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-journal-bookmark me-2"></i>Submitted Notes (<%= notes.length %>)</h5>
+    <% if (notes.length === 0) { %>
+      <p class="text-muted mb-0">No notes submitted yet.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table synapse-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Title / Subject</th>
+              <th>Code</th>
+              <th>Sem / Mod</th>
+              <th>Status</th>
+              <th>Feedback</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% notes.forEach((n) => { %>
+              <tr>
+                <td><strong><%= n.title || n.subject %></strong><br><small class="text-muted"><%= n.subject %></small></td>
+                <td><%= n.subcode %></td>
+                <td>Sem <%= n.semester %> · Mod <%= n.module %></td>
+                <td><span class="status-badge status-<%= n.status || 'approved' %>"><%= (n.status || 'approved').toUpperCase() %></span></td>
+                <td><small class="text-muted"><%= n.rejectionReason || (n.status === 'pending' ? 'Awaiting review' : 'Published') %></small></td>
+                <td><a href="/resources/note/<%= n._id %>" class="btn btn-sm btn-outline-brand">View</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="synapse-panel">
+    <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text me-2"></i>Submitted Question Papers (<%= pyqs.length %>)</h5>
+    <% if (pyqs.length === 0) { %>
+      <p class="text-muted mb-0">No question papers submitted yet.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table synapse-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Title / Subject</th>
+              <th>Code</th>
+              <th>Sem / Year</th>
+              <th>Status</th>
+              <th>Feedback</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% pyqs.forEach((p) => { %>
+              <tr>
+                <td><strong><%= p.title || p.subject %></strong><br><small class="text-muted"><%= p.subject %></small></td>
+                <td><%= p.subcode %></td>
+                <td>Sem <%= p.semester %> · <%= p.year %></td>
+                <td><span class="status-badge status-<%= p.status || 'approved' %>"><%= (p.status || 'approved').toUpperCase() %></span></td>
+                <td><small class="text-muted"><%= p.rejectionReason || (p.status === 'pending' ? 'Awaiting review' : 'Published') %></small></td>
+                <td><a href="/resources/pyq/<%= p._id %>" class="btn btn-sm btn-outline-brand">View</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">SYNAPSE monogram</title><desc id="desc">A geometric S formed by a continuous path with connected signal nodes.</desc>
+<defs>
+ <linearGradient id="tile" x1="14" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#B64D72"/><stop offset=".48" stop-color="#70233F"/><stop offset="1" stop-color="#321321"/></linearGradient>
+ <linearGradient id="stroke" x1="34" y1="25" x2="91" y2="103" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF9FC"/><stop offset="1" stop-color="#E7A9BF"/></linearGradient>
+ <radialGradient id="shine" cx="0" cy="0" r="1" gradientTransform="matrix(104 0 0 82 20 7)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".27"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="5" y="5" width="118" height="118" rx="34" fill="#1A0D13"/>
+<rect x="8" y="8" width="112" height="112" rx="31" fill="url(#tile)" filter="url(#shadow)"/>
+<rect x="8" y="8" width="112" height="112" rx="31" fill="url(#shine)"/>
+<path d="M88 39c-7-8-16-12-28-12-17 0-28 9-28 22 0 12 9 18 28 22l10 2c13 3 19 7 19 15 0 9-9 15-22 15-13 0-23-5-31-14" fill="none" stroke="url(#stroke)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88 39 101 26M37 89 25 102" stroke="#F5C6D6" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="101" cy="26" r="7" fill="#FFF8FB"/><circle cx="25" cy="102" r="7" fill="#FFF8FB"/>
+<circle cx="101" cy="26" r="11" fill="none" stroke="#F4C4D4" stroke-opacity=".3"/>
+<circle cx="25" cy="102" r="11" fill="none" stroke="#F4C4D4" stroke-opacity=".3"/>
+</svg>

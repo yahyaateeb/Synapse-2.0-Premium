@@ -1,0 +1,79 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ACADEMIC LIBRARY</div>
+      <h1>Subject Notes</h1>
+      <p>Search and filter approved lecture notes and module guides shared across departments.</p>
+    </div>
+    <a href="/addnotes" class="btn btn-brand"><i class="bi bi-cloud-upload me-2"></i>Contribute Notes</a>
+  </div>
+
+  <form action="/notes" method="GET" class="synapse-filter-bar">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Search</label>
+        <input type="text" name="q" class="form-control" placeholder="Subject, code, title..." value="<%= filters?.q || '' %>">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Department</label>
+        <select name="department" class="form-select">
+          <option value="all">All Departments</option>
+          <% (departments || []).forEach((d) => { %>
+            <option value="<%= d.name %>" <%= filters?.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-bold">Semester</label>
+        <select name="semester" class="form-select">
+          <option value="all">All</option>
+          <% for (let s = 1; s <= 8; s++) { %>
+            <option value="<%= s %>" <%= String(filters?.semester) === String(s) ? 'selected' : '' %>>Sem <%= s %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-brand flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+        <a href="/notes" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <% if (!notes || notes.length === 0) { %>
+    <div class="synapse-empty-state">
+      <i class="bi bi-journal-x"></i>
+      <h3>No Notes Found</h3>
+      <p>Try adjusting your search filters or be the first to contribute notes for this subject.</p>
+      <a href="/addnotes" class="btn btn-brand mt-2">Contribute Notes</a>
+    </div>
+  <% } else { %>
+    <div class="row g-4 mt-1">
+      <% for (let note of notes) { %>
+        <div class="col-lg-4 col-md-6">
+          <div class="synapse-resource-card h-100">
+            <div class="resource-card-head">
+              <span class="resource-code-pill"><%= note.subcode || 'NOTE' %></span>
+              <span class="resource-meta-pill">Sem <%= note.semester || '-' %> · Mod <%= note.module || '-' %></span>
+            </div>
+            <h3 class="resource-card-title"><%= note.title || note.subject %></h3>
+            <p class="resource-card-sub"><%= note.subject %> <% if (note.department) { %>· <%= note.department %><% } %></p>
+            <% if (note.description) { %>
+              <p class="resource-card-desc"><%= note.description.length > 90 ? note.description.slice(0, 90) + '…' : note.description %></p>
+            <% } %>
+            <div class="resource-card-stats">
+              <span><i class="bi bi-star-fill text-warning me-1"></i><%= note.averageRating || '0.0' %></span>
+              <span><i class="bi bi-download me-1"></i><%= note.downloads || 0 %></span>
+              <span><i class="bi bi-person me-1"></i><%= note.uploaderName || 'Contributor' %></span>
+            </div>
+            <div class="resource-card-actions">
+              <a href="/resources/note/<%= note._id %>" class="btn btn-outline-brand flex-grow-1"><i class="bi bi-eye me-1"></i>Preview & Discuss</a>
+              <a href="/resources/note/<%= note._id %>/download" target="_blank" class="btn btn-brand"><i class="bi bi-download"></i></a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</div>

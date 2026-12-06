@@ -1,0 +1,131 @@
+<%- layout('layout/boilerplate.ejs') %>
+
+<%
+  const displayName = currentUser && currentUser.name ? currentUser.name : 'Learner';
+  const cfg = typeof siteConfig !== 'undefined' && siteConfig ? siteConfig : {};
+  const bulletins = Array.isArray(cfg.bulletinItems) && cfg.bulletinItems.length ? cfg.bulletinItems : [
+    { tag: '01 / DISCOVER', title: 'Explore the notes library', description: 'Browse subject notes and shared learning resources.' },
+    { tag: '02 / CONTRIBUTE', title: 'Make learning collaborative', description: 'Upload notes and previous year question papers.' },
+    { tag: '03 / CONNECT', title: 'Your academic space, together', description: 'Use Synapse to bring your campus resources into one place.' }
+  ];
+  const portalHref = currentUser
+    ? (currentUser.role === 'admin' ? '/admin/dashboard' : currentUser.role === 'faculty' ? '/faculty-portal/dashboard' : '/student/dashboard')
+    : '/login';
+  const portalLabel = currentUser
+    ? (currentUser.role === 'admin' ? 'Open Admin Portal' : currentUser.role === 'faculty' ? 'Open Faculty Portal' : 'Open Student Dashboard')
+    : 'Sign in to continue';
+%>
+<div class="dashboard-shell">
+  <section class="dashboard-hero">
+    <div class="hero-grain" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div class="hero-kicker"><span class="kicker-pulse"></span> <%= cfg.heroKicker || 'YOUR CAMPUS, CONNECTED' %></div>
+      <p class="hero-date"><%= cfg.heroDateLabel || 'THE SYNAPSE EXPERIENCE' %></p>
+      <h1><%= cfg.heroTitleLine1 || 'Make space for' %><br><em><%= cfg.heroTitleAccent || 'what’s next.' %></em></h1>
+      <p class="hero-description"><%= cfg.heroDescription || 'A thoughtful space for your academics, shared knowledge and the people who make campus life better.' %></p>
+      <div class="hero-actions">
+        <a href="/notes" class="btn btn-brand btn-lg"><i class="bi bi-journal-bookmark me-2"></i>Explore the library <i class="bi bi-arrow-up-right ms-2"></i></a>
+        <a href="/pyqs" class="hero-text-link">Prepare with PYQs <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="hero-signature">
+        <span class="signature-rule"></span>
+        <span>CONNECT. LEARN. GROW.</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-art-halo"></div>
+      <div class="hero-orbit hero-orbit-a"></div>
+      <div class="hero-orbit hero-orbit-b"></div>
+      <div class="hero-orbit hero-orbit-c"></div>
+      <div class="hero-node node-top"><i class="bi bi-book-half"></i></div>
+      <div class="hero-node node-right"><i class="bi bi-people"></i></div>
+      <div class="hero-node node-bottom"><i class="bi bi-lightbulb"></i></div>
+      <div class="hero-node node-left"><i class="bi bi-mortarboard"></i></div>
+      <div class="hero-core">
+        <img src="/brand/synapse-mark.svg" alt="" />
+        <span>ONE CONNECTED SPACE</span>
+      </div>
+      <span class="hero-art-caption">01 / LEARN TOGETHER</span>
+    </div>
+    <div class="hero-index">SYNAPSE <span>—</span> 02.0</div>
+  </section>
+
+  <section class="dashboard-welcome-row">
+    <div>
+      <div class="section-eyebrow">YOUR PERSONAL SPACE</div>
+      <h2><%= currentUser ? 'Welcome back, ' + displayName : 'Welcome to your space.' %></h2>
+      <p>Everything you need to keep moving, all in one place.</p>
+    </div>
+    <a href="<%= portalHref %>" class="profile-shortcut">
+      <span class="profile-shortcut-avatar"><i class="bi <%= currentUser ? 'bi-person-fill' : 'bi-person' %>"></i></span>
+      <span><small><%= currentUser ? (currentUser.role || 'student').toUpperCase() + ' PORTAL' : 'YOUR SYNAPSE' %></small><strong><%= portalLabel %></strong></span>
+      <i class="bi bi-arrow-up-right"></i>
+    </a>
+  </section>
+
+  <section class="workspace-section">
+    <div class="section-heading-modern">
+      <div><div class="section-eyebrow">THE ESSENTIALS</div><h2>Your workspace</h2></div>
+      <span class="section-aside">A better way to stay in the loop <i class="bi bi-arrow-down-right"></i></span>
+    </div>
+    <div class="workspace-grid">
+      <a href="/notes" class="workspace-card workspace-card-primary">
+        <div class="workspace-card-top"><span class="workspace-icon"><i class="bi bi-journal-richtext"></i></span><span class="workspace-number">01</span></div>
+        <div class="workspace-card-bottom"><span class="workspace-label">LEARN</span><h3>Notes library</h3><p>Find clear, subject-wise resources shared by your campus community.</p><span class="workspace-card-link">Explore notes <i class="bi bi-arrow-up-right"></i></span></div>
+        <div class="workspace-card-glow"></div>
+      </a>
+      <a href="/pyqs" class="workspace-card">
+        <div class="workspace-card-top"><span class="workspace-icon"><i class="bi bi-file-earmark-pdf"></i></span><span class="workspace-number">02</span></div>
+        <div class="workspace-card-bottom"><span class="workspace-label">PREPARE</span><h3>Question papers</h3><p>Build confidence with previous year question papers.</p><span class="workspace-card-link">Browse PYQs <i class="bi bi-arrow-up-right"></i></span></div>
+      </a>
+      <a href="/academic" class="workspace-card">
+        <div class="workspace-card-top"><span class="workspace-icon"><i class="bi bi-mortarboard"></i></span><span class="workspace-number">03</span></div>
+        <div class="workspace-card-bottom"><span class="workspace-label">PROGRESS</span><h3>Academics</h3><p>Explore academic information and keep your learning organised.</p><span class="workspace-card-link">View academics <i class="bi bi-arrow-up-right"></i></span></div>
+      </a>
+      <a href="/faculty" class="workspace-card">
+        <div class="workspace-card-top"><span class="workspace-icon"><i class="bi bi-person-workspace"></i></span><span class="workspace-number">04</span></div>
+        <div class="workspace-card-bottom"><span class="workspace-label">CONNECT</span><h3>Faculty directory</h3><p>Find faculty information and stay connected to your department.</p><span class="workspace-card-link">Meet the faculty <i class="bi bi-arrow-up-right"></i></span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="dashboard-lower-grid">
+    <div class="community-panel">
+      <div class="community-panel-top">
+        <div><div class="section-eyebrow">GIVE KNOWLEDGE FORWARD</div><h2>Good notes deserve<br><em>to travel.</em></h2></div>
+        <div class="community-stamp"><i class="bi bi-stars"></i><span>BUILT BY<br>STUDENTS</span></div>
+      </div>
+      <p>Have a useful resource? Add it to the shared library and make someone else’s next study session a little easier.</p>
+      <div class="contribution-links">
+        <a href="/addnotes"><span class="contribution-link-icon"><i class="bi bi-journal-plus"></i></span><span><strong>Share your notes</strong><small>Upload subject-wise material</small></span><i class="bi bi-arrow-up-right ms-auto"></i></a>
+        <a href="/addpyqs"><span class="contribution-link-icon"><i class="bi bi-file-earmark-plus"></i></span><span><strong>Add question papers</strong><small>Help others prepare better</small></span><i class="bi bi-arrow-up-right ms-auto"></i></a>
+      </div>
+    </div>
+
+    <div class="bulletin-panel">
+      <div class="bulletin-heading"><div><div class="section-eyebrow">AROUND SYNAPSE</div><h2>Campus bulletin</h2></div><a href="/announcements" class="bulletin-mark" title="View all notices"><i class="bi bi-megaphone"></i></a></div>
+      <% if (typeof announcements !== 'undefined' && announcements && announcements.length > 0) { %>
+        <% announcements.slice(0, 3).forEach((ann, idx) => { %>
+          <div class="bulletin-item">
+            <span class="bulletin-dot"></span>
+            <div>
+              <span class="bulletin-meta"><%= ann.category.toUpperCase() %> · <%= new Date(ann.createdAt).toLocaleDateString() %></span>
+              <strong><%= ann.title %></strong>
+              <p><%= ann.body.length > 110 ? ann.body.slice(0, 110) + '…' : ann.body %></p>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <% bulletins.forEach((b) => { %>
+          <div class="bulletin-item"><span class="bulletin-dot"></span><div><span class="bulletin-meta"><%= b.tag %></span><strong><%= b.title %></strong><p><%= b.description %></p></div></div>
+        <% }) %>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="dashboard-bottom-banner">
+    <img src="/brand/synapse-mark.svg" alt="" />
+    <div><strong>Not just a portal. A shared starting point.</strong><span>Synapse — Connect. Learn. Grow.</span></div>
+    <a href="/about" aria-label="Learn about Synapse"><i class="bi bi-arrow-up-right"></i></a>
+  </section>
+</div>

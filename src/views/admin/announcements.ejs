@@ -1,0 +1,89 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ADMINISTRATION</div>
+      <h1>Announcements & Notices</h1>
+      <p>Publish campus-wide or targeted announcements and automatically notify users.</p>
+    </div>
+  </div>
+
+  <%- include('./_nav.ejs') %>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">Publish Announcement</h5>
+        <form action="/admin/announcements" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3"><label class="form-label fw-semibold">Title</label><input type="text" name="title" class="form-control" required></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Category</label>
+              <select name="category" class="form-select">
+                <option value="academic">Academic</option>
+                <option value="exam">Examination</option>
+                <option value="event">Event</option>
+                <option value="urgent">Urgent</option>
+                <option value="general">General</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Audience</label>
+              <select name="targetAudience" class="form-select">
+                <option value="all">All Users</option>
+                <option value="students">Students Only</option>
+                <option value="faculty">Faculty Only</option>
+                <option value="department">Specific Department</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department (if targeted)</label>
+            <select name="targetDepartment" class="form-select">
+              <option value="">None</option>
+              <% (departments || []).forEach((d) => { %><option value="<%= d.name %>"><%= d.name %></option><% }) %>
+            </select>
+          </div>
+          <div class="mb-3"><label class="form-label fw-semibold">Message</label><textarea name="body" class="form-control" rows="4" required></textarea></div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="pinned" id="pinned">
+            <label class="form-check-label fw-semibold" for="pinned">Pin to top</label>
+          </div>
+          <button type="submit" class="btn btn-brand w-100">Publish & Notify</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">All Announcements (<%= announcements.length %>)</h5>
+        <div class="d-flex flex-column gap-3">
+          <% announcements.forEach((a) => { %>
+            <div class="p-3 rounded border">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <div>
+                  <strong><%= a.title %></strong>
+                  <span class="badge bg-secondary-subtle text-secondary ms-1"><%= a.targetAudience %></span>
+                  <span class="status-badge <%= a.isActive ? 'status-approved' : 'status-rejected' %> ms-1"><%= a.isActive ? 'ACTIVE' : 'ARCHIVED' %></span>
+                </div>
+                <div class="d-flex gap-1">
+                  <form action="/admin/announcements/<%= a._id %>/toggle" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm btn-outline-secondary"><%= a.isActive ? 'Archive' : 'Activate' %></button>
+                  </form>
+                  <form action="/admin/announcements/<%= a._id %>/delete" method="POST" onsubmit="return confirm('Delete announcement?');">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </div>
+              </div>
+              <p class="small text-muted mb-0"><%= a.body %></p>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

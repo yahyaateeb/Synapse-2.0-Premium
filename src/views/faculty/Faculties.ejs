@@ -1,0 +1,87 @@
+<% layout('layout/boilerplate.ejs') %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ACADEMIC DIRECTORY</div>
+      <h1>Faculty Directory</h1>
+      <p>Search faculty members by name, department, specialization, or subjects taught.</p>
+    </div>
+    <% if (currentUser && currentUser.role === 'admin') { %>
+      <a href="/admin/faculty" class="btn btn-brand"><i class="bi bi-sliders me-2"></i>Manage Directory</a>
+    <% } %>
+  </div>
+
+  <form action="/faculty" method="GET" class="synapse-filter-bar">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-bold">Search Faculty</label>
+        <input type="text" name="q" class="form-control" placeholder="Name, specialization, subject..." value="<%= filters?.q || '' %>">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Department</label>
+        <select name="department" class="form-select">
+          <option value="all">All Departments</option>
+          <% (departments || []).forEach((d) => { %>
+            <option value="<%= d.name %>" <%= filters?.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-brand flex-grow-1"><i class="bi bi-search me-1"></i>Search</button>
+        <a href="/faculty" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <% if (!faculties || faculties.length === 0) { %>
+    <div class="synapse-empty-state">
+      <i class="bi bi-people"></i>
+      <h3>No Faculty Profiles Found</h3>
+      <p>Try clearing your filters or ask an administrator to add faculty directory entries.</p>
+    </div>
+  <% } else { %>
+    <div class="row g-4 mt-1">
+      <% for (let faculty of faculties) { %>
+        <div class="col-lg-4 col-md-6">
+          <div class="synapse-resource-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <% if (faculty.photoUrl) { %>
+                <img src="<%= faculty.photoUrl %>" alt="<%= faculty.name %>" class="faculty-avatar-img">
+              <% } else { %>
+                <div class="faculty-avatar-placeholder"><i class="bi bi-person-workspace"></i></div>
+              <% } %>
+              <div>
+                <h3 class="resource-card-title mb-0"><%= faculty.name %></h3>
+                <small class="text-muted d-block"><%= faculty.designation || 'Faculty Member' %></small>
+                <span class="resource-code-pill mt-1 d-inline-block"><%= faculty.department %></span>
+              </div>
+            </div>
+
+            <% if (faculty.specialization) { %>
+              <p class="small mb-2"><strong>Specialization:</strong> <%= faculty.specialization %></p>
+            <% } %>
+            <p class="small text-muted mb-2"><i class="bi bi-envelope me-1"></i><%= faculty.email %></p>
+
+            <% if (faculty.subjects && faculty.subjects.length > 0) { %>
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                <% faculty.subjects.slice(0, 4).forEach((sub) => { %>
+                  <span class="resource-meta-pill"><%= sub %></span>
+                <% }) %>
+              </div>
+            <% } %>
+
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+              <% if (faculty.faculty_qr) { %>
+                <img src="<%= faculty.faculty_qr %>" alt="QR" style="width: 48px; height: 48px; border-radius: 8px; background:#fff; padding:2px;">
+              <% } else { %>
+                <span class="small text-muted">ID: <%= faculty.facultyId %></span>
+              <% } %>
+              <a href="/faculty/<%= faculty.facultyId %>" class="btn btn-brand btn-sm">View Full Profile <i class="bi bi-arrow-up-right ms-1"></i></a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</div>

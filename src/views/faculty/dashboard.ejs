@@ -1,0 +1,74 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">FACULTY PORTAL</div>
+      <h1>Welcome, <%= currentUser.name %></h1>
+      <p><%= facultyProfile?.designation || 'Faculty Member' %> · <%= currentUser.department %></p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/addnotes" class="btn btn-brand"><i class="bi bi-cloud-upload me-2"></i>Upload Notes</a>
+      <a href="/addpyqs" class="btn btn-outline-brand"><i class="bi bi-file-earmark-plus me-1"></i>Upload PYQ</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <a href="/faculty-portal/resources" class="stat-card">
+        <span class="stat-label">MY UPLOADED RESOURCES</span>
+        <strong class="stat-value"><%= stats.myUploads %></strong>
+        <small class="text-muted">Notes & Question Papers</small>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="/faculty-portal/contributions" class="stat-card">
+        <span class="stat-label">PENDING STUDENT REVIEWS</span>
+        <strong class="stat-value"><%= stats.pendingReviews %></strong>
+        <small class="text-muted">Awaiting moderation</small>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="/faculty-portal/announcements" class="stat-card">
+        <span class="stat-label">ACADEMIC NOTICES</span>
+        <strong class="stat-value"><%= recentAnnouncements.length %></strong>
+        <small class="text-muted">Publish department updates</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">Faculty Workspace</h5>
+        <div class="d-grid gap-2">
+          <a href="/faculty-portal/profile" class="btn btn-outline-brand text-start"><i class="bi bi-person-badge me-2"></i>Edit Faculty Profile & Photo</a>
+          <a href="/faculty-portal/resources" class="btn btn-outline-brand text-start"><i class="bi bi-folder2-open me-2"></i>Manage My Resources</a>
+          <a href="/faculty-portal/contributions" class="btn btn-outline-brand text-start"><i class="bi bi-check2-square me-2"></i>Review Student Contributions</a>
+          <a href="/faculty-portal/announcements" class="btn btn-outline-brand text-start"><i class="bi bi-megaphone me-2"></i>Publish Academic Announcement</a>
+          <a href="/result" class="btn btn-outline-brand text-start"><i class="bi bi-award me-2"></i>Lookup Student Results</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3">Recent Campus Announcements</h5>
+        <% if (!recentAnnouncements || recentAnnouncements.length === 0) { %>
+          <p class="text-muted mb-0">No announcements yet.</p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% recentAnnouncements.forEach((a) => { %>
+              <div class="p-3 rounded border">
+                <div class="d-flex justify-content-between mb-1">
+                  <strong><%= a.title %></strong>
+                  <small class="text-muted"><%= new Date(a.createdAt).toLocaleDateString() %></small>
+                </div>
+                <p class="small text-muted mb-0"><%= a.body %></p>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

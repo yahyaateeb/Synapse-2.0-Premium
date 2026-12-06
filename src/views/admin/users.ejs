@@ -1,0 +1,95 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ADMINISTRATION</div>
+      <h1>User & Role Management</h1>
+      <p>Create accounts, activate/deactivate users, and manage Student, Faculty, and Admin roles.</p>
+    </div>
+  </div>
+
+  <%- include('./_nav.ejs') %>
+
+  <div class="synapse-panel mb-4">
+    <h5 class="fw-bold mb-3">Create New User Account</h5>
+    <form action="/admin/users/create" method="POST" class="row g-3">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="col-md-3"><input type="text" name="name" class="form-control" placeholder="Full Name" required></div>
+      <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email Address" required></div>
+      <div class="col-md-2">
+        <select name="role" class="form-select">
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="col-md-2"><input type="text" name="usn" class="form-control" placeholder="USN / Fac ID"></div>
+      <div class="col-md-2"><input type="password" name="password" class="form-control" placeholder="Password (6+)" minlength="6" required></div>
+      <div class="col-md-4">
+        <select name="department" class="form-select">
+          <% (departments || []).forEach((d) => { %><option value="<%= d.name %>"><%= d.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-md-2"><button type="submit" class="btn btn-brand w-100">Create User</button></div>
+    </form>
+  </div>
+
+  <form action="/admin/users" method="GET" class="synapse-filter-bar mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5"><input type="text" name="q" class="form-control" placeholder="Search name, email, USN..." value="<%= filters.q %>"></div>
+      <div class="col-md-3">
+        <select name="role" class="form-select">
+          <option value="all">All Roles</option>
+          <option value="student" <%= filters.role === 'student' ? 'selected' : '' %>>Students</option>
+          <option value="faculty" <%= filters.role === 'faculty' ? 'selected' : '' %>>Faculty</option>
+          <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admins</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-brand flex-grow-1">Filter</button>
+        <a href="/admin/users" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="synapse-panel p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table synapse-table align-middle mb-0">
+        <thead><tr><th>User</th><th>ID / Dept</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% users.forEach((u) => { %>
+            <tr>
+              <td><strong><%= u.name %></strong><br><small class="text-muted"><%= u.email %></small></td>
+              <td><small><%= u.usn || u.facultyId || '—' %><br><%= u.department %></small></td>
+              <td>
+                <form action="/admin/users/<%= u._id %>/role" method="POST" class="d-flex gap-1">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="role" class="form-select form-select-sm" style="width:auto;">
+                    <option value="student" <%= u.role === 'student' ? 'selected' : '' %>>student</option>
+                    <option value="faculty" <%= u.role === 'faculty' ? 'selected' : '' %>>faculty</option>
+                    <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+                  </select>
+                  <button class="btn btn-sm btn-outline-brand">Set</button>
+                </form>
+              </td>
+              <td><span class="status-badge <%= u.isActive ? 'status-approved' : 'status-rejected' %>"><%= u.isActive ? 'ACTIVE' : 'INACTIVE' %></span></td>
+              <td>
+                <div class="d-flex gap-1">
+                  <form action="/admin/users/<%= u._id %>/toggle-active" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm <%= u.isActive ? 'btn-outline-warning' : 'btn-outline-success' %>"><%= u.isActive ? 'Deactivate' : 'Activate' %></button>
+                  </form>
+                  <form action="/admin/users/<%= u._id %>/delete" method="POST" onsubmit="return confirm('Permanently delete this user?');">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

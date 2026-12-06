@@ -1,0 +1,116 @@
+<nav class="navbar navbar-expand-xl synapse-navbar sticky-top">
+  <div class="container-fluid nav-container">
+    <a class="navbar-brand brand-lockup" href="/home" aria-label="Synapse dashboard">
+      <img class="brand-mark-image" src="/brand/synapse-mark.svg" alt="" />
+      <span class="brand-copy"><strong class="brand-wordmark">SYNAPSE<span class="brand-period">/</span></strong><small>CONNECT&nbsp; · &nbsp;LEARN&nbsp; · &nbsp;GROW</small></span>
+    </a>
+
+    <div class="nav-center d-none d-xl-flex">
+      <a class="nav-link" href="/home"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+      <a class="nav-link" href="/notes"><i class="bi bi-journal-bookmark"></i><span>Notes</span></a>
+      <a class="nav-link" href="/pyqs"><i class="bi bi-file-earmark-text"></i><span>PYQs</span></a>
+      <a class="nav-link" href="/academic"><i class="bi bi-mortarboard"></i><span>Academics</span></a>
+      <a class="nav-link" href="/faculty"><i class="bi bi-people"></i><span>Faculty</span></a>
+      <a class="nav-link" href="/announcements"><i class="bi bi-megaphone"></i><span>Notices</span></a>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="nav-link nav-link-portal" href="/admin/dashboard"><i class="bi bi-shield-lock"></i><span>Admin Portal</span></a>
+      <% } else if (currentUser && currentUser.role === 'faculty') { %>
+        <a class="nav-link nav-link-portal" href="/faculty-portal/dashboard"><i class="bi bi-easel"></i><span>Faculty Portal</span></a>
+      <% } else if (currentUser) { %>
+        <a class="nav-link nav-link-portal" href="/student/dashboard"><i class="bi bi-columns-gap"></i><span>Dashboard</span></a>
+      <% } %>
+    </div>
+
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch theme">
+        <i class="bi bi-moon-stars-fill theme-icon-dark"></i>
+        <i class="bi bi-sun-fill theme-icon-light"></i>
+      </button>
+
+      <% if (currentUser) { %>
+        <a class="nav-icon-button position-relative d-none d-sm-inline-grid" href="/notifications" aria-label="Notifications" title="Notifications">
+          <i class="bi bi-bell"></i>
+          <% if (typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0) { %>
+            <span class="notif-dot-badge"><%= unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount %></span>
+          <% } %>
+        </a>
+
+        <% if (currentUser.qrCodeString || currentUser.student_qr) { %>
+          <button class="nav-icon-button d-none d-md-inline-grid" type="button" data-bs-toggle="modal" data-bs-target="#qrModal" aria-label="Open ID QR" title="Campus QR ID"><i class="bi bi-qr-code"></i></button>
+        <% } %>
+
+        <div class="dropdown">
+          <button class="user-chip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="user-avatar"><i class="bi bi-person-fill"></i></span>
+            <span class="user-chip-name"><%= currentUser.name %></span>
+            <span class="role-pill-mini d-none d-md-inline"><%= (currentUser.role || 'student').toUpperCase() %></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end synapse-dropdown">
+            <% if (currentUser.role === 'admin') { %>
+              <li><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-shield-lock me-2"></i>Admin Portal</a></li>
+              <li><a class="dropdown-item" href="/admin/contributions"><i class="bi bi-check2-square me-2"></i>Moderation Queue</a></li>
+              <li><a class="dropdown-item" href="/admin/cms"><i class="bi bi-sliders me-2"></i>Live Homepage CMS</a></li>
+            <% } else if (currentUser.role === 'faculty') { %>
+              <li><a class="dropdown-item" href="/faculty-portal/dashboard"><i class="bi bi-easel me-2"></i>Faculty Portal</a></li>
+              <li><a class="dropdown-item" href="/faculty-portal/profile"><i class="bi bi-person-badge me-2"></i>Faculty Profile</a></li>
+              <li><a class="dropdown-item" href="/faculty-portal/contributions"><i class="bi bi-check2-square me-2"></i>Review Contributions</a></li>
+            <% } else { %>
+              <li><a class="dropdown-item" href="/student/dashboard"><i class="bi bi-columns-gap me-2"></i>Student Dashboard</a></li>
+              <li><a class="dropdown-item" href="/student/profile"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+              <li><a class="dropdown-item" href="/student/contributions"><i class="bi bi-cloud-upload me-2"></i>My Contributions</a></li>
+              <li><a class="dropdown-item" href="/bookmarks"><i class="bi bi-bookmark-heart me-2"></i>Saved Bookmarks</a></li>
+            <% } %>
+            <li><a class="dropdown-item" href="/notifications"><i class="bi bi-bell me-2"></i>Notifications <% if (unreadNotificationsCount > 0) { %><span class="badge bg-danger ms-1"><%= unreadNotificationsCount %></span><% } %></a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+          </ul>
+        </div>
+      <% } else { %>
+        <a class="nav-login d-none d-sm-inline-flex" href="/login">Sign in</a>
+        <a class="btn btn-brand nav-cta d-none d-sm-inline-flex" href="/register">Get started <i class="bi bi-arrow-up-right ms-1"></i></a>
+      <% } %>
+      <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#synapseNav" aria-controls="synapseNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    </div>
+
+    <div class="collapse navbar-collapse mobile-nav-collapse" id="synapseNav">
+      <div class="mobile-nav-links">
+        <a class="nav-link" href="/home"><i class="bi bi-grid-1x2"></i> Overview</a>
+        <a class="nav-link" href="/notes"><i class="bi bi-journal-bookmark"></i> Notes library</a>
+        <a class="nav-link" href="/pyqs"><i class="bi bi-file-earmark-text"></i> Previous year papers</a>
+        <a class="nav-link" href="/academic"><i class="bi bi-mortarboard"></i> Academics</a>
+        <a class="nav-link" href="/faculty"><i class="bi bi-people"></i> Faculty directory</a>
+        <a class="nav-link" href="/announcements"><i class="bi bi-megaphone"></i> Announcements</a>
+        <% if (currentUser) { %>
+          <% if (currentUser.role === 'admin') { %>
+            <a class="nav-link" href="/admin/dashboard"><i class="bi bi-shield-lock"></i> Admin Portal</a>
+          <% } else if (currentUser.role === 'faculty') { %>
+            <a class="nav-link" href="/faculty-portal/dashboard"><i class="bi bi-easel"></i> Faculty Portal</a>
+          <% } else { %>
+            <a class="nav-link" href="/student/dashboard"><i class="bi bi-columns-gap"></i> Student Dashboard</a>
+            <a class="nav-link" href="/student/contributions"><i class="bi bi-cloud-upload"></i> My Contributions</a>
+            <a class="nav-link" href="/bookmarks"><i class="bi bi-bookmark-heart"></i> Bookmarks</a>
+          <% } %>
+          <a class="nav-link" href="/notifications"><i class="bi bi-bell"></i> Notifications</a>
+          <a class="nav-link" href="/result"><i class="bi bi-award"></i> Results</a>
+          <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Sign out</a>
+        <% } else { %>
+          <a class="nav-link" href="/login"><i class="bi bi-box-arrow-in-right"></i> Sign in</a>
+          <a class="nav-link" href="/register"><i class="bi bi-person-plus"></i> Create account</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<% if(currentUser && (currentUser.qrCodeString || currentUser.student_qr)) { %>
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content qr-modal-content">
+    <div class="modal-header"><div><span class="modal-kicker">SYNAPSE IDENTITY</span><h5 class="modal-title" id="qrModalLabel">Your Campus ID</h5></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body text-center">
+      <div class="qr-frame"><img src="<%= currentUser.student_qr || currentUser.qrCodeString %>" alt="Campus QR code" class="img-fluid"></div>
+      <p class="fw-bold mb-1"><%= currentUser.name %></p>
+      <p class="text-secondary small mb-0"><%= currentUser.usn || currentUser.facultyId || currentUser.email %></p>
+    </div>
+  </div></div>
+</div>
+<% } %>

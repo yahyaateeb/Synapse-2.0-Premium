@@ -1,0 +1,86 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">SEARCH EVERYTHING</div>
+      <h1>Search</h1>
+      <p>Find notes, previous year papers and notices in one place. Press <kbd>/</kbd> anywhere to jump here.</p>
+    </div>
+  </div>
+
+  <form action="/search" method="GET" class="synapse-filter-bar">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-9">
+        <label class="form-label small fw-bold" for="searchq">Search</label>
+        <input id="searchq" type="search" name="q" class="form-control" placeholder="Subject, subject code, title, year..." value="<%= q %>" autofocus>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-brand w-100"><i class="bi bi-search me-1"></i>Search</button>
+      </div>
+    </div>
+  </form>
+
+  <% const total = notes.length + pyqs.length + announcements.length; %>
+  <% if (q && total === 0) { %>
+    <div class="synapse-empty-state mt-4">
+      <i class="bi bi-search"></i>
+      <h3>No results for "<%= q %>"</h3>
+      <p>Try a subject code (for example 21CS51) or fewer words.</p>
+    </div>
+  <% } %>
+
+  <% if (trending && (notes.length || pyqs.length)) { %>
+    <p class="text-muted mt-4 mb-0"><i class="bi bi-fire me-1"></i>Most downloaded right now</p>
+  <% } %>
+
+  <% if (notes.length) { %>
+    <h2 class="h5 fw-bold mt-4">Notes <small class="text-muted">(<%= notes.length %>)</small></h2>
+    <div class="row g-3 mt-0">
+      <% notes.forEach((n) => { %>
+        <div class="col-lg-4 col-md-6">
+          <a class="synapse-resource-card h-100 d-block text-decoration-none" href="/resources/note/<%= n._id %>">
+            <div class="resource-card-head">
+              <span class="resource-code-pill"><%= n.subcode || 'NOTE' %></span>
+              <span class="resource-meta-pill">Sem <%= n.semester || '-' %></span>
+            </div>
+            <h3 class="resource-card-title"><%= n.title || n.subject %></h3>
+            <p class="resource-card-sub"><%= n.subject %></p>
+            <div class="resource-card-stats"><span><i class="bi bi-download me-1"></i><%= n.downloads || 0 %></span></div>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (pyqs.length) { %>
+    <h2 class="h5 fw-bold mt-4">Question papers <small class="text-muted">(<%= pyqs.length %>)</small></h2>
+    <div class="row g-3 mt-0">
+      <% pyqs.forEach((p) => { %>
+        <div class="col-lg-4 col-md-6">
+          <a class="synapse-resource-card h-100 d-block text-decoration-none" href="/resources/pyq/<%= p._id %>">
+            <div class="resource-card-head">
+              <span class="resource-code-pill"><%= p.subcode || 'PYQ' %></span>
+              <span class="resource-meta-pill"><%= p.year || '' %> <%= p.examType || '' %></span>
+            </div>
+            <h3 class="resource-card-title"><%= p.title || p.subject %></h3>
+            <p class="resource-card-sub"><%= p.subject %></p>
+            <div class="resource-card-stats"><span><i class="bi bi-download me-1"></i><%= p.downloads || 0 %></span></div>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (announcements.length) { %>
+    <h2 class="h5 fw-bold mt-4">Notices</h2>
+    <div class="d-flex flex-column gap-2">
+      <% announcements.forEach((a) => { %>
+        <a class="synapse-panel text-decoration-none" href="/announcements">
+          <strong><%= a.title %></strong>
+          <div class="text-muted small"><%= new Date(a.createdAt).toLocaleDateString() %> · <%= a.category %></div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,35 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ADMINISTRATION</div>
+      <h1>Activity & Moderation Logs</h1>
+      <p>Audit trail of registrations, uploads, approvals, rejections, and CMS changes.</p>
+    </div>
+  </div>
+
+  <%- include('./_nav.ejs') %>
+
+  <div class="synapse-panel p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table synapse-table align-middle mb-0">
+        <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>
+          <% if (!logs || logs.length === 0) { %>
+            <tr><td colspan="4" class="text-center text-muted py-4">No activity logged yet.</td></tr>
+          <% } else { %>
+            <% logs.forEach((l) => { %>
+              <tr>
+                <td><small class="text-muted"><%= new Date(l.createdAt).toLocaleString() %></small></td>
+                <td><strong><%= l.actorName %></strong><br><small class="text-muted"><%= l.actorRole %></small></td>
+                <td><span class="resource-code-pill"><%= l.action %></span></td>
+                <td><small><%= l.details %></small></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">CAMPUS NOTICES</div>
+      <h1>Academic Announcements</h1>
+      <p>Official notices, examination updates, and department announcements.</p>
+    </div>
+  </div>
+
+  <% if (!announcements || announcements.length === 0) { %>
+    <div class="synapse-empty-state">
+      <i class="bi bi-megaphone"></i>
+      <h3>No Active Announcements</h3>
+      <p>Check back later for campus updates.</p>
+    </div>
+  <% } else { %>
+    <div class="d-flex flex-column gap-3">
+      <% announcements.forEach((a) => { %>
+        <div class="synapse-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <% if (a.pinned) { %><span class="badge bg-danger"><i class="bi bi-pin-angle-fill me-1"></i>PINNED</span><% } %>
+              <span class="resource-code-pill"><%= a.category.toUpperCase() %></span>
+              <% if (a.targetDepartment) { %><span class="resource-meta-pill"><%= a.targetDepartment %></span><% } %>
+            </div>
+            <small class="text-muted">Posted by <strong><%= a.publisherName %></strong> · <%= new Date(a.createdAt).toLocaleDateString() %></small>
+          </div>
+          <h4 class="fw-bold mb-2"><%= a.title %></h4>
+          <p class="mb-0" style="white-space: pre-line;"><%= a.body %></p>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

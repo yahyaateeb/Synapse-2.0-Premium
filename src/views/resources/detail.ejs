@@ -1,0 +1,151 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="mb-3">
+    <a href="<%= resourceType === 'pyq' ? '/pyqs' : '/notes' %>" class="text-decoration-none fw-bold">
+      <i class="bi bi-arrow-left me-1"></i> Back to <%= resourceType === 'pyq' ? 'PYQ Library' : 'Notes Library' %>
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="synapse-panel mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <span class="resource-code-pill mb-2 d-inline-block"><%= resource.subcode || resourceType.toUpperCase() %></span>
+            <h1 class="h2 fw-bold mb-1"><%= resource.title || resource.subject %></h1>
+            <p class="text-muted mb-0">
+              <%= resource.subject %> · Semester <%= resource.semester || '-' %>
+              <% if (resource.department) { %> · <%= resource.department %><% } %>
+              <% if (resource.module) { %> · Module <%= resource.module %><% } %>
+              <% if (resource.year) { %> · Year <%= resource.year %><% } %>
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <% if (currentUser) { %>
+              <form action="/resources/<%= resourceType %>/<%= resource._id %>/bookmark" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn <%= isBookmarked ? 'btn-brand' : 'btn-outline-brand' %>">
+                  <i class="bi <%= isBookmarked ? 'bi-bookmark-fill' : 'bi-bookmark' %> me-1"></i>
+                  <%= isBookmarked ? 'Saved' : 'Bookmark' %>
+                </button>
+              </form>
+            <% } %>
+            <a href="/resources/<%= resourceType %>/<%= resource._id %>/download" target="_blank" class="btn btn-brand">
+              <i class="bi bi-download me-1"></i>Download (<%= resource.downloads || 0 %>)
+            </a>
+          </div>
+        </div>
+
+        <% if (resource.description) { %>
+          <p class="mb-3"><%= resource.description %></p>
+        <% } %>
+
+        <div class="d-flex flex-wrap gap-3 small text-muted border-top pt-3">
+          <span><i class="bi bi-person me-1"></i>Uploaded by <strong><%= resource.uploaderName || 'Contributor' %></strong></span>
+          <span><i class="bi bi-calendar3 me-1"></i><%= resource.createdAt ? new Date(resource.createdAt).toLocaleDateString() : 'Campus Archive' %></span>
+          <span><i class="bi bi-star-fill text-warning me-1"></i><%= resource.averageRating || '0.0' %> (<%= (resource.ratings || []).length %> reviews)</span>
+        </div>
+      </div>
+
+      <% if (resource.pdf && resource.pdf.url) { %>
+        <div class="synapse-panel mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-pdf me-2"></i>Document Preview</h5>
+            <a href="<%= resource.pdf.url %>" target="_blank" class="small fw-bold">Open in new tab <i class="bi bi-box-arrow-up-right"></i></a>
+          </div>
+          <div class="ratio ratio-4x3 border rounded overflow-hidden">
+            <iframe src="<%= resource.pdf.url %>" title="Document Preview" allowfullscreen></iframe>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="synapse-panel">
+        <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text me-2"></i>Discussion & Comments (<%= (resource.comments || []).length %>)</h5>
+        <% if (currentUser) { %>
+          <form action="/resources/<%= resourceType %>/<%= resource._id %>/comment" method="POST" class="mb-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="input-group">
+              <input type="text" name="text" class="form-control" placeholder="Ask a question or share a study tip..." required>
+              <button class="btn btn-brand" type="submit">Post</button>
+            </div>
+          </form>
+        <% } else { %>
+          <p class="text-muted small"><a href="/login">Sign in</a> to join the discussion.</p>
+        <% } %>
+
+        <% if (!resource.comments || resource.comments.length === 0) { %>
+          <p class="text-muted mb-0">No comments yet. Start the discussion!</p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% resource.comments.slice().reverse().forEach((c) => { %>
+              <div class="p-3 rounded border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong><%= c.userName %> <span class="badge bg-secondary-subtle text-secondary ms-1"><%= c.userRole %></span></strong>
+                  <small class="text-muted"><%= new Date(c.createdAt).toLocaleDateString() %></small>
+                </div>
+                <p class="mb-0"><%= c.text %></p>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="synapse-panel mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-star me-2"></i>Rate & Review</h5>
+        <% if (currentUser) { %>
+          <form action="/resources/<%= resourceType %>/<%= resource._id %>/rate" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Rating</label>
+              <select name="value" class="form-select" required>
+                <option value="5">5 — Excellent</option>
+                <option value="4">4 — Very Helpful</option>
+                <option value="3">3 — Good</option>
+                <option value="2">2 — Fair</option>
+                <option value="1">1 — Needs Improvement</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Short Review (optional)</label>
+              <textarea name="review" class="form-control" rows="2" placeholder="How helpful was this material?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-brand w-100">Submit Rating</button>
+          </form>
+        <% } else { %>
+          <p class="text-muted small mb-0"><a href="/login">Sign in</a> to rate this resource.</p>
+        <% } %>
+
+        <% if (resource.ratings && resource.ratings.length > 0) { %>
+          <hr>
+          <div class="d-flex flex-column gap-2">
+            <% resource.ratings.slice(-4).reverse().forEach((r) => { %>
+              <div class="small border-bottom pb-2">
+                <div class="d-flex justify-content-between">
+                  <strong><%= r.userName || 'Student' %></strong>
+                  <span class="text-warning"><%= '★'.repeat(r.value) %></span>
+                </div>
+                <% if (r.review) { %><p class="text-muted mb-0"><%= r.review %></p><% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (currentUser) { %>
+        <div class="synapse-panel">
+          <h6 class="fw-bold mb-2 text-danger"><i class="bi bi-flag me-2"></i>Report an Issue</h6>
+          <form action="/resources/<%= resourceType %>/<%= resource._id %>/report" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="mb-2">
+              <input type="text" name="reason" class="form-control form-control-sm" placeholder="Wrong subject, broken PDF, etc." required>
+            </div>
+            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Report Resource</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<%- layout("layout/boilerplate.ejs") %>
+
+<div class="portal-shell">
+  <div class="portal-header">
+    <div>
+      <div class="section-eyebrow">ADMINISTRATION</div>
+      <h1>Faculty Directory CMS</h1>
+      <p>Add, edit, or remove faculty entries and optionally create linked Faculty Portal login accounts.</p>
+    </div>
+  </div>
+
+  <%- include('./_nav.ejs') %>
+
+  <div class="synapse-panel mb-4">
+    <h5 class="fw-bold mb-3">Add Faculty Member</h5>
+    <form action="/admin/faculty?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="row g-3">
+      <div class="col-md-4"><input type="text" name="name" class="form-control" placeholder="Full Name" required></div>
+      <div class="col-md-4"><input type="email" name="email" class="form-control" placeholder="Email Address" required></div>
+      <div class="col-md-2"><input type="text" name="facultyId" class="form-control" placeholder="ID (CSE010)" required></div>
+      <div class="col-md-2"><input type="text" name="designation" class="form-control" placeholder="Designation" value="Assistant Professor"></div>
+      <div class="col-md-4">
+        <select name="department" class="form-select" required>
+          <% (departments || []).forEach((d) => { %><option value="<%= d.name %>"><%= d.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-md-4"><input type="text" name="specialization" class="form-control" placeholder="Specialization (e.g. AI & ML)"></div>
+      <div class="col-md-4"><input type="text" name="subjects" class="form-control" placeholder="Subjects (comma-separated)"></div>
+      <div class="col-md-4"><input type="file" name="photo" class="form-control" accept="image/*"></div>
+      <div class="col-md-4">
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" name="createAccount" id="createAccount">
+          <label class="form-check-label small fw-bold" for="createAccount">Also create Faculty Portal login</label>
+        </div>
+      </div>
+      <div class="col-md-4"><input type="password" name="tempPassword" class="form-control" placeholder="Temp password (if creating login)"></div>
+      <div class="col-12"><button type="submit" class="btn btn-brand">Add Faculty Member</button></div>
+    </form>
+  </div>
+
+  <div class="synapse-panel">
+    <h5 class="fw-bold mb-3">Directory Entries (<%= faculties.length %>)</h5>
+    <div class="d-flex flex-column gap-3">
+      <% faculties.forEach((f) => { %>
+        <form action="/admin/faculty/<%= f._id %>/update?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="p-3 rounded border">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-3"><input type="text" name="name" class="form-control form-control-sm" value="<%= f.name %>" required></div>
+            <div class="col-md-3"><input type="email" name="email" class="form-control form-control-sm" value="<%= f.email %>" required></div>
+            <div class="col-md-2"><input type="text" name="designation" class="form-control form-control-sm" value="<%= f.designation || '' %>"></div>
+            <div class="col-md-2"><input type="text" name="department" class="form-control form-control-sm" value="<%= f.department %>"></div>
+            <div class="col-md-2"><input type="text" name="subjects" class="form-control form-control-sm" value="<%= (f.subjects || []).join(', ') %>" placeholder="Subjects"></div>
+            <div class="col-md-4"><input type="text" name="specialization" class="form-control form-control-sm" value="<%= f.specialization || '' %>" placeholder="Specialization"></div>
+            <div class="col-md-4"><input type="file" name="photo" class="form-control form-control-sm" accept="image/*"></div>
+            <div class="col-md-4 d-flex gap-2 justify-content-end">
+              <button type="submit" class="btn btn-sm btn-outline-brand">Save</button>
+              <button type="submit" formaction="/admin/faculty/<%= f._id %>/delete?_csrf=<%= csrfToken %>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this faculty entry?');">Delete</button>
+            </div>
+          </div>
+        </form>
+      <% }) %>
+    </div>
+  </div>
+</div>
